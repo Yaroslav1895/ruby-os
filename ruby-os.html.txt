@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Руби V1</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+  body { font-family:"Segoe UI",sans-serif; background:#000; height:100vh; overflow:hidden; cursor:default; }
+  #desktop { pos<!DOCTYPE html>
+ition:fixed; inset:0 0 64px 0; background:#000; overflow:hidden; }
+  #wallpaper { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  #liveEyes { position:absolute; inset:0; pointer-events:none; z-index:1; transition:opacity .25s; }
+  #liveEyes.hidden { opacity:0; }
+  .wallEye { position:absolute; width:11.7%; height:33.5%; background:#ff7ad9; border-radius:3px; overflow:hidden; box-shadow:0 0 26px rgba(255,122,217,.55); }
+  .wallEye.left  { left:24.5%; top:23.5%; }
+  .wallEye.right { left:63.8%; top:23.5%; }
+  .wallPupil { position:absolute; width:42%; height:42%; background:#1a0a14; border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); transition:transform .06s linear; }
+  .wallPupil::after { content:''; position:absolute; width:28%; height:28%; background:#ff7ad9; border-radius:50%; top:13%; left:15%; }
+  .window { position:absolute; min-width:280px; min-height:160px; background:#fdf8ec; border:2px solid #8b7355; border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.6); display:none; flex-direction:column; z-index:100; color:#4a3a1a; }
+  .window.open { display:flex; }
+  .titlebar { background:linear-gradient(#d9c9a8,#c4b08a); border-bottom:2px solid #8b7355; padding:6px 10px; cursor:move; display:flex; align-items:center; justify-content:space-between; border-radius:12px 12px 0 0; }
+  .titlebar span { font-size:13px; font-weight:bold; pointer-events:none; }
+  .titlebar button { background:#fdf8ec; border:1px solid #8b7355; border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:11px; color:#8b3a3a; }
+  .content { flex:1; padding:12px; overflow:auto; font-size:13px; line-height:1.5; }
+  #taskbar { position:fixed; bottom:0; left:0; right:0; height:64px; background:rgba(20,20,24,.85); backdrop-filter:blur(20px); border-top:1px solid rgba(255,122,217,.25); display:flex; align-items:center; justify-content:center; gap:10px; z-index:1000; }
+  .dock-btn { width:48px; height:48px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); cursor:pointer; font-size:23px; display:flex; align-items:center; justify-content:center; transition:all .15s; position:relative; }
+  .dock-btn:hover { background:rgba(255,122,217,.3); transform:translateY(-2px); }
+  .dock-btn.active::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:20px; height:3px; background:#ff7ad9; border-radius:2px; }
+  #clock { position:absolute; right:18px; text-align:right; font-size:12px; line-height:1.35; }
+  #clock small { color:#ffb8ec; font-size:10.5px; }
+  .rubyFace { display:flex; justify-content:center; gap:14px; padding:8px; background:#1a0a14; border-radius:10px; }
+  .rubyFace .eyeBox { width:52px; height:72px; background:#ff7ad9; border-radius:3px; position:relative; overflow:hidden; }
+  .rubyFace .pupilBox { position:absolute; width:22px; height:22px; background:#1a0a14; border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); transition:transform .08s linear; }
+  #rubyChat { flex:1; min-height:80px; overflow:auto; background:#fffdf5; border:1px solid #c9b892; border-radius:6px; padding:8px; font-size:12.5px; }
+  .rubyInputRow { display:flex; gap:6px; }
+  .rubyInputRow input { flex:1; padding:7px; border:1px solid #8b7355; border-radius:6px; background:#fffdf5; font-family:inherit; font-size:13px; outline:none; }
+  .rubyInputRow button { padding:7px 12px; border:1px solid #8b7355; border-radius:6px; background:#e8dcc0; cursor:pointer; font-family:inherit; font-size:13px; }
+  .browserBar { display:flex; gap:6px; padding:8px; background:#e8dcc0; border-bottom:1px solid #c9b892; }
+  .browserBar input { flex:1; padding:6px 10px; border:1px solid #8b7355; border-radius:6px; background:#fffdf5; font-family:inherit; font-size:13px; outline:none; }
+  .browserBar button { padding:6px 10px; border:1px solid #8b7355; border-radius:6px; background:#fdf8ec; cursor:pointer; font-size:12px; }
+  #browserFrame { flex:1; border:none; background:#fff; }
+  .btn { padding:7px 12px; border:1px solid #8b7355; border-radius:6px; background:#e8dcc0; cursor:pointer; font-family:inherit; font-size:12px; color:#4a3a1a; }
+  .input { padding:7px; border:1px solid #8b7355; border-radius:6px; background:#fffdf5; font-family:inherit; font-size:13px; outline:none; width:100%; }
+</style>
+</head>
+<body>
+<div id="desktop">
+  <svg id="wallpaper" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+    <rect width="640" height="360" fill="#000"/>
+    <circle cx="76" cy="270" r="53" fill="#ff7ad9"/>
+    <circle cx="556" cy="270" r="53" fill="#ff7ad9"/>
+    <rect x="157" y="85" width="75" height="120" rx="4" fill="#ff7ad9"/>
+    <rect x="408" y="85" width="75" height="120" rx="4" fill="#ff7ad9"/>
+  </svg>
+  <div id="liveEyes">
+    <div class="wallEye left"><div class="wallPupil" id="wpL"></div></div>
+    <div class="wallEye right"><div class="wallPupil" id="wpR"></div></div>
+  </div>
+</div>
+<div id="taskbar">
+  <button class="dock-btn" data-app="ruby" title="Руби">👁️</button>
+  <button class="dock-btn" data-app="browser" title="Браузер">🌐</button>
+  <button class="dock-btn" data-app="calc" title="Калькулятор">🧮</button>
+  <button class="dock-btn" data-app="notepad" title="Блокнот">📝</button>
+  <button class="dock-btn" data-app="files" title="Файлы">📁</button>
+  <div id="clock"></div>
+</div>
+<script>
+const MY_PROXY = 'https://ruby-proxy.aroslavpersukov259.workers.dev/?url=';
+const APPS = {
+  ruby: {
+    title:'Руби', glyph:'👁️', w:380, h:480,
+    html:`<div class="rubyFace"><div class="eyeBox"><div class="pupilBox" id="rEyeL"></div></div><div class="eyeBox"><div class="pupilBox" id="rEyeR"></div></div></div><div id="rubyChat"><div><b>Руби:</b> Привет. Я всё вижу…</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
+  },
+  browser: {
+    title:'Браузер', glyph:'🌐', w:800, h:560,
+    html:`<div class="browserBar"><button id="brHome">🏠</button><input id="brUrl" placeholder="Запрос или сайт…"><button id="brGo">Найти</button><button id="brGoogle" style="background:#ff7ad9;color:#fff">G</button><button id="brOpen" title="Открыть в новой вкладке">↗</button></div><iframe id="browserFrame" src="about:blank"></iframe>`
+  },
+  calc: {
+    title:'Калькулятор', glyph:'🧮', w:260, h:320,
+    html:`<input id="calcDisp" class="input" value="0" readonly style="text-align:right;font-size:18px;margin-bottom:6px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">${['C','/','*','-','7','8','9','+','4','5','6','=','1','2','3','0'].map(k=>`<button class="calcBtn" data-k="${k}" style="padding:9px;background:#e8dcc0;border:1px solid #8b7355;border-radius:4px;cursor:pointer">${k}</button>`).join('')}</div>`
+  },
+  notepad: {
+    title:'Блокнот', glyph:'📝', w:420, h:320,
+    html:`<textarea id="npText" style="width:100%;height:220px;border:none;background:#fffdf5;padding:8px;font-family:inherit;font-size:13px;outline:none;border-radius:6px"></textarea><button class="btn" onclick="saveNote()" style="margin-top:6px">💾 Сохранить</button>`
+  },
+  files: {
+    title:'Файлы', glyph:'📁', w:360, h:300,
+    html:`<div id="filesList">Файлов нет</div>`
+  }
+};
+
+let zIndex = 100, files = {};
+const desktop = document.getElementById('desktop');
+
+function openApp(app) {
+  const a = APPS[app];
+  const ex = document.getElementById('win-'+app);
+  if (ex) { ex.style.zIndex = ++zIndex; return; }
+  const win = document.createElement('div');
+  win.className='window open'; win.id='win-'+app; win.dataset.app=app;
+  win.style.width=a.w+'px'; win.style.height=a.h+'px';
+  win.style.left=Math.max(10,(innerWidth-a.w)/2)+'px';
+  win.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px';
+  win.style.zIndex=++zIndex;
+  win.innerHTML=`<div class="titlebar"><span>${a.glyph} ${a.title}</span><button>✖</button></div><div class="content">${a.html}</div>`;
+  desktop.appendChild(win);
+  win.querySelector('.titlebar button').onclick=()=>{win.remove();updateDock(app);};
+  win.onmousedown=()=>{win.style.zIndex=++zIndex;};
+  makeDraggable(win);
+  if(app==='ruby')initRuby(win);
+  if(app==='browser')initBrowser(win);
+  if(app==='calc')initCalc(win);
+  if(app==='notepad')win.querySelector('#npText').value=localStorage.getItem('ruby_note')||'';
+  if(app==='files')renderFiles(win);
+  updateDock(app);
+}
+
+function updateDock(app){
+  const any=[...document.querySelectorAll('.window')].some(w=>w.dataset.app===app);
+  document.querySelectorAll(`.dock-btn[data-app="${app}"]`).forEach(b=>b.classList.toggle('active',any));
+}
+
+function makeDraggable(win){
+  const bar=win.querySelector('.titlebar'); let ox,oy,sx,sy;
+  bar.onmousedown=e=>{
+    if(e.target.tagName==='BUTTON')return;
+    ox=win.offsetLeft; oy=win.offsetTop; sx=e.clientX; sy=e.clientY;
+    const move=ev=>{ win.style.left=Math.max(0,Math.min(ox+ev.clientX-sx,desktop.clientWidth-win.offsetWidth))+'px'; win.style.top=Math.max(0,Math.min(oy+ev.clientY-sy,desktop.clientHeight-win.offsetHeight))+'px'; };
+    const up=()=>{ document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up); };
+    document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
+  };
+}
+
+function initRuby(win){
+  const chat=win.querySelector('#rubyChat'), input=win.querySelector('#rubyInput'), send=win.querySelector('#rubySend'), mute=win.querySelector('#rubyMute'), eL=win.querySelector('#rEyeL'), eR=win.querySelector('#rEyeR');
+  win.addEventListener('mousemove',e=>{ const r=win.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), ang=Math.atan2(dy,dx), d=Math.min(Math.hypot(dx,dy),200), ox=Math.cos(ang)*Math.min(d/14,12), oy=Math.sin(ang)*Math.min(d/14,12), t=`translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`; eL.style.transform=t; eR.style.transform=t; });
+  const lines=['Я всё вижу…','Ты снова за компьютером?','Наблюдаю за тобой.','Бумага всё помнит.','FPE — это не просто бумага.'];
+  function add(t,who){ const d=document.createElement('div'); d.innerHTML=`<b>${who==='u'?'Ты':'Руби'}:</b> ${t}`; chat.appendChild(d); chat.scrollTop=chat.scrollHeight; }
+  function speak(t){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='ru-RU'; u.pitch=1.45; u.rate=1.05; speechSynthesis.speak(u); }
+  function reply(t){ t=t.toLowerCase(); if(/привет/.test(t))return 'Привет. Я Руби.'; if(/кто ты|имя/.test(t))return 'Я Руби из Fundamental Paper Education.'; if(/файл/.test(t))return 'У тебя '+Object.keys(files).length+' файлов.'; return lines[Math.floor(Math.random()*lines.length)]; }
+  function sendMsg(){ const v=input.value.trim(); if(!v)return; add(v,'u'); input.value=''; setTimeout(()=>{ const r=reply(v); add(r,'r'); speak(r); },250); }
+  send.onclick=sendMsg; input.addEventListener('keydown',e=>{ if(e.key==='Enter')sendMsg(); });
+  mute.onclick=()=>{ mute.textContent=mute.textContent==='🔊'?'🔇':'🔊'; };
+  setTimeout(()=>speak('Привет. Я Руби.'),400);
+}
+
+function initBrowser(win){
+  const url=win.querySelector('#brUrl'), frame=win.querySelector('#browserFrame'), go=win.querySelector('#brGo'), home=win.querySelector('#brHome'), g=win.querySelector('#brGoogle'), openNew=win.querySelector('#brOpen');
+  function nav(q){ let u=q.trim(); if(!u)return; if(!/^https?:\/\//i.test(u) && !/^[\w-]+\.[\w.-]+/.test(u)) { window.open('https://www.google.com/search?q='+encodeURIComponent(u),'_blank'); return; } else if(!/^https?:\/\//i.test(u)) u='https://'+u; url.value=u; frame.src=MY_PROXY+encodeURIComponent(u); }
+  go.onclick=()=>nav(url.value);
+  url.addEventListener('keydown',e=>{ if(e.key==='Enter')nav(url.value); });
+  home.onclick=()=>{ url.value='https://ru.wikipedia.org/'; frame.src=MY_PROXY+encodeURIComponent('https://ru.wikipedia.org/'); };
+  g.onclick=()=>window.open('https://www.google.com','_blank');
+  openNew.onclick=()=>{ let u=url.value.trim()||'https://www.google.com'; if(!/^https?:\/\//i.test(u)) u='https://'+u; window.open(u,'_blank'); };
+  home.onclick();
+}
+
+function initCalc(win){
+  const disp=win.querySelector('#calcDisp'); let expr='0';
+  win.querySelectorAll('.calcBtn').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(k==='C')expr='0'; else if(k==='='){ try{ expr=String(Function('return '+expr)()); }catch{ expr='Ошибка'; } } else expr=expr==='0'?k:expr+k; disp.value=expr; });
+}
+
+window.saveNote=function(){ const w=document.getElementById('win-notepad'); if(!w)return; const t=w.querySelector('#npText').value; localStorage.setItem('ruby_note',t); files['notes.txt']=t; alert('Сохранено в notes.txt'); const fw=document.getElementById('win-files'); if(fw)renderFiles(fw); };
+window.delFile=function(n){ delete files[n]; const fw=document.getElementById('win-files'); if(fw)renderFiles(fw); };
+function renderFiles(win){
+  const list=win.querySelector('#filesList'), names=Object.keys(files);
+  if(!names.length){ list.innerHTML='<p>Файлов нет</p>'; return; }
+  list.innerHTML=names.map(n=>`<div style="display:flex;gap:6px;padding:4px;border-bottom:1px dashed #c9b892"><span style="flex:1">📄 ${n}</span><button class="btn" onclick="delFile('${n}')">✖</button></div>`).join('');
+}
+
+document.querySelectorAll('.dock-btn').forEach(b=>b.onclick=()=>openApp(b.dataset.app));
+
+function tick(){ const d=new Date(); document.getElementById('clock').innerHTML=`<div>${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div><small>${d.toLocaleDateString('ru-RU')}</small>`; }
+setInterval(tick,1000); tick();
+
+document.addEventListener('mousemove',e=>{
+  const wpL=document.getElementById('wpL'), wpR=document.getElementById('wpR');
+  const rL=wpL.getBoundingClientRect(), rR=wpR.getBoundingClientRect();
+  const cx=(rL.left+rL.width/2+rR.left+rR.width/2)/2, cy=(rL.top+rL.height/2+rR.top+rR.height/2)/2;
+  const dx=e.clientX-cx, dy=e.clientY-cy, ang=Math.atan2(dy,dx), d=Math.min(Math.hypot(dx,dy),600);
+  const ox=Math.cos(ang)*Math.min(d/16,rL.width*0.22), oy=Math.sin(ang)*Math.min(d/16,rL.height*0.22);
+  const t=`translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
+  wpL.style.transform=t; wpR.style.transform=t;
+});
+</script>
+</body>
+</html>
+<script> ... </script>
