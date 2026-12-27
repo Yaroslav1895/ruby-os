@@ -3,85 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <title>Руби V1</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root {
-    --bg: #000; --win-bg: #fdf8ec; --win-border: #8b7355; --win-text: #4a3a1a;
-    --title: linear-gradient(#d9c9a8,#c4b08a); --btn: #e8dcc0; --btn-hover: #fdf8ec;
-    --input-bg: #fffdf5; --taskbar: rgba(20,20,24,.85); --accent: #ff7ad9;
-    --chat-bg: #fffdf5; --chat-border: #c9b892;
-  }
-  body.dark {
-    --bg: #101014; --win-bg: #1a1a22; --win-border: #3a3a4a; --win-text: #e8e8f0;
-    --title: linear-gradient(#2a2a3a,#1a1a28); --btn: #2a2a3a; --btn-hover: #3a3a4a;
-    --input-bg: #22222a; --taskbar: rgba(10,10,14,.92); --accent: #ff7ad9;
-    --chat-bg: #22222a; --chat-border: #3a3a4a;
-  }
   * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
-  body { font-family:"Segoe UI",sans-serif; background:var(--bg); height:100vh; overflow:hidden; cursor:default; transition:background .3s; }
-  #desktop { position:fixed; inset:0 0 64px 0; background:var(--bg); overflow:hidden; }
-  #wallpaper { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; background-size:cover; background-position:center; }
-  #desktopIcons { position:absolute; top:12px; left:12px; z-index:1; display:flex; flex-direction:column; gap:6px; }
-  .desk-icon { width:84px; text-align:center; padding:8px 4px; border-radius:10px; cursor:pointer; transition:background .15s; color:#fff; }
-  .desk-icon:hover { background:rgba(255,255,255,.12); }
-  .desk-icon .ic { font-size:30px; display:block; }
-  .desk-icon .nm { font-size:11px; margin-top:4px; text-shadow:0 1px 3px #000; }
-  .window { position:absolute; min-width:280px; min-height:160px; background:var(--win-bg); border:2px solid var(--win-border); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.6); display:none; flex-direction:column; z-index:100; color:var(--win-text); }
+  body { font-family:"Segoe UI",sans-serif; background:#000; height:100vh; overflow:hidden; cursor:default; }
+  #desktop { position:fixed; inset:0 0 64px 0; background:#000; overflow:hidden; }
+  #wallpaper { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .window { position:absolute; min-width:280px; min-height:160px; background:#fdf8ec; border:2px solid #8b7355; border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.6); display:none; flex-direction:column; z-index:100; color:#4a3a1a; }
   .window.open { display:flex; }
-  .titlebar { background:var(--title); border-bottom:2px solid var(--win-border); padding:6px 10px; cursor:move; display:flex; align-items:center; justify-content:space-between; border-radius:12px 12px 0 0; }
+  .titlebar { background:linear-gradient(#d9c9a8,#c4b08a); border-bottom:2px solid #8b7355; padding:6px 10px; cursor:move; display:flex; align-items:center; justify-content:space-between; border-radius:12px 12px 0 0; }
   .titlebar span { font-size:13px; font-weight:bold; pointer-events:none; flex:1; }
   .titlebar .win-btns { display:flex; gap:4px; }
-  .titlebar button { background:var(--btn); border:1px solid var(--win-border); border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:11px; color:var(--win-text); display:flex; align-items:center; justify-content:center; }
-  .titlebar button:hover { background:var(--btn-hover); }
+  .titlebar button { background:#fdf8ec; border:1px solid #8b7355; border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:11px; color:#8b3a3a; display:flex; align-items:center; justify-content:center; }
+  .titlebar button:hover { background:#fff; }
   .content { flex:1; padding:12px; overflow:auto; font-size:13px; line-height:1.5; }
   #win-browser .content { display:flex; flex-direction:column; padding:0; overflow:hidden; }
-  #taskbar { position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--taskbar); backdrop-filter:blur(20px); border-top:1px solid rgba(255,122,217,.25); display:flex; align-items:center; justify-content:center; gap:10px; z-index:1000; }
-  .dock-btn { width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); cursor:pointer; font-size:20px; display:flex; align-items:center; justify-content:center; transition:all .15s; position:relative; }
+  #taskbar { position:fixed; bottom:0; left:0; right:0; height:64px; background:rgba(20,20,24,.85); backdrop-filter:blur(20px); border-top:1px solid rgba(255,122,217,.25); display:flex; align-items:center; justify-content:center; gap:10px; z-index:1000; }
+  .dock-btn { width:48px; height:48px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); cursor:pointer; font-size:23px; display:flex; align-items:center; justify-content:center; transition:all .15s; position:relative; }
   .dock-btn:hover { background:rgba(255,122,217,.3); transform:translateY(-2px); }
-  .dock-btn.active::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:18px; height:3px; background:var(--accent); border-radius:2px; }
-  #clock { position:absolute; right:18px; text-align:right; font-size:12px; line-height:1.35; color:#fff; cursor:pointer; }
+  .dock-btn.active::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:20px; height:3px; background:#ff7ad9; border-radius:2px; }
+  #clock { position:absolute; right:18px; text-align:right; font-size:12px; line-height:1.35; }
   #clock small { color:#ffb8ec; font-size:10.5px; }
-  #rubyMood { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--chat-bg); border:1px solid var(--chat-border); border-radius:8px; margin-bottom:8px; font-size:12px; }
+  #rubyMood { display:flex; align-items:center; gap:8px; padding:8px 12px; background:#fffdf5; border:1px solid #c9b892; border-radius:8px; margin-bottom:8px; font-size:12px; }
   #rubyMood .dot { width:12px; height:12px; border-radius:50%; background:#888; box-shadow:0 0 8px currentColor; }
   #rubyMood .emoji { font-size:18px; }
-  #rubyChat { flex:1; min-height:80px; overflow:auto; background:var(--chat-bg); border:1px solid var(--chat-border); border-radius:6px; padding:8px; font-size:12.5px; }
+  #rubyChat { flex:1; min-height:80px; overflow:auto; background:#fffdf5; border:1px solid #c9b892; border-radius:6px; padding:8px; font-size:12.5px; }
   .rubyInputRow { display:flex; gap:6px; margin-top:8px; }
-  .rubyInputRow input { flex:1; padding:7px; border:1px solid var(--win-border); border-radius:6px; background:var(--input-bg); color:var(--win-text); font-family:inherit; font-size:13px; outline:none; }
-  .rubyInputRow button { padding:7px 12px; border:1px solid var(--win-border); border-radius:6px; background:var(--btn); color:var(--win-text); cursor:pointer; font-family:inherit; font-size:13px; }
-  .browserBar { display:flex; gap:6px; padding:8px; background:var(--btn); border-bottom:1px solid var(--chat-border); flex-shrink:0; align-items:center; flex-wrap:wrap; }
-  .browserBar input { flex:1; min-width:100px; padding:6px 10px; border:1px solid var(--win-border); border-radius:6px; background:var(--input-bg); color:var(--win-text); font-family:inherit; font-size:13px; outline:none; }
-  .browserBar button { padding:6px 10px; border:1px solid var(--win-border); border-radius:6px; background:var(--btn); color:var(--win-text); cursor:pointer; font-size:12px; }
+  .rubyInputRow input { flex:1; padding:7px; border:1px solid #8b7355; border-radius:6px; background:#fffdf5; font-family:inherit; font-size:13px; outline:none; }
+  .rubyInputRow button { padding:7px 12px; border:1px solid #8b7355; border-radius:6px; background:#e8dcc0; cursor:pointer; font-family:inherit; font-size:13px; }
+  .browserBar { display:flex; gap:6px; padding:8px; background:#e8dcc0; border-bottom:1px solid #c9b892; flex-shrink:0; }
+  .browserBar input { flex:1; padding:6px 10px; border:1px solid #8b7355; border-radius:6px; background:#fffdf5; font-family:inherit; font-size:13px; outline:none; }
+  .browserBar button { padding:6px 10px; border:1px solid #8b7355; border-radius:6px; background:#fdf8ec; cursor:pointer; font-size:12px; }
   #browserFrame { flex:1; width:100%; height:100%; border:none; background:#fff; display:block; }
   #browserStart { flex:1; display:flex; flex-direction:column; }
-  .tabs { display:flex; gap:4px; padding:6px 8px 0; background:var(--btn); border-bottom:1px solid var(--chat-border); overflow-x:auto; }
-  .tab { padding:6px 12px; background:var(--input-bg); border:1px solid var(--win-border); border-bottom:none; border-radius:8px 8px 0 0; cursor:pointer; font-size:12px; color:var(--win-text); white-space:nowrap; }
-  .tab.active { background:var(--win-bg); font-weight:bold; }
-  .tab .x { margin-left:6px; color:#8b3a3a; }
-  .btn { padding:7px 12px; border:1px solid var(--win-border); border-radius:6px; background:var(--btn); cursor:pointer; font-family:inherit; font-size:12px; color:var(--win-text); }
-  .btn:hover { background:var(--btn-hover); }
-  .input { padding:7px; border:1px solid var(--win-border); border-radius:6px; background:var(--input-bg); color:var(--win-text); font-family:inherit; font-size:13px; outline:none; width:100%; }
+  .btn { padding:7px 12px; border:1px solid #8b7355; border-radius:6px; background:#e8dcc0; cursor:pointer; font-family:inherit; font-size:12px; color:#4a3a1a; }
+  .btn:hover { background:#fdf8ec; }
+  .input { padding:7px; border:1px solid #8b7355; border-radius:6px; background:#fffdf5; font-family:inherit; font-size:13px; outline:none; width:100%; }
   .msg { margin-bottom:6px; }
-  .msg.user { color:#5a8ae0; }
-  .msg.ruby { color:#c05a7a; }
-  #toast { position:fixed; bottom:80px; right:20px; background:rgba(20,20,24,.95); color:#fff; padding:12px 18px; border-radius:10px; border:1px solid rgba(255,122,217,.4); font-size:13px; z-index:9999; display:none; box-shadow:0 8px 30px rgba(0,0,0,.6); max-width:320px; }
-  #ctxMenu { position:fixed; background:rgba(20,20,24,.96); border:1px solid rgba(255,122,217,.35); border-radius:10px; z-index:9998; display:none; padding:5px; min-width:180px; }
-  #ctxMenu button { display:block; width:100%; background:none; border:none; padding:8px 14px; text-align:left; cursor:pointer; font-family:inherit; font-size:12px; color:#fff; border-radius:6px; }
-  #ctxMenu button:hover { background:rgba(255,122,217,.25); }
-  #vdSwitcher { position:fixed; bottom:74px; left:18px; background:rgba(20,20,24,.94); border:1px solid rgba(255,122,217,.35); border-radius:12px; padding:8px; display:none; gap:8px; z-index:1001; }
-  #vdSwitcher.open { display:flex; }
-  .vdItem { width:70px; height:46px; border-radius:8px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; }
-  .vdItem.active { border-color:#ff7ad9; background:rgba(255,122,217,.25); }
-  .snap-overlay { position:fixed; inset:0 0 64px 0; display:none; z-index:1002; background:rgba(0,0,0,.45); }
-  .snap-overlay.open { display:block; }
-  .snap-grid { position:absolute; inset:20px; display:grid; gap:10px; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr); }
-  .snap-zone { background:rgba(255,122,217,.14); border:2px dashed rgba(255,122,217,.5); border-radius:12px; display:flex; align-items:center; justify-content:center; color:#ffb8ec; font-size:12px; cursor:pointer; }
-  .snap-zone:hover { background:rgba(255,122,217,.35); }
+  .msg.user { color:#3a5a9a; }
+  .msg.ruby { color:#8b3a3a; }
 </style>
 </head>
 <body>
 <div id="desktop">
-  <div id="wallpaper"></div>
-  <div id="desktopIcons"></div>
+  <svg id="wallpaper" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+    <rect width="640" height="360" fill="#000"/>
+    <circle cx="76" cy="270" r="53" fill="#ff7ad9" opacity="0.85"/>
+    <circle cx="556" cy="270" r="53" fill="#ff7ad9" opacity="0.85"/>
+    <rect x="157" y="85" width="75" height="120" rx="4" fill="#ff7ad9" opacity="0.85"/>
+    <rect x="408" y="85" width="75" height="120" rx="4" fill="#ff7ad9" opacity="0.85"/>
+  </svg>
 </div>
 <div id="taskbar">
   <button class="dock-btn" data-app="ruby" title="Руби">👁️</button>
@@ -89,44 +59,20 @@
   <button class="dock-btn" data-app="calc" title="Калькулятор">🧮</button>
   <button class="dock-btn" data-app="notepad" title="Блокнот">📝</button>
   <button class="dock-btn" data-app="files" title="Файлы">📁</button>
-  <button class="dock-btn" data-app="games" title="Игры">🎮</button>
-  <button class="dock-btn" data-app="music" title="Музыка">🎵</button>
-  <button class="dock-btn" data-app="term" title="Терминал">💻</button>
   <button class="dock-btn" data-app="specs" title="Характеристики ПК">🖥️</button>
-  <button class="dock-btn" data-app="crystal" title="CrystalDisk">💽</button>
-  <button class="dock-btn" data-app="occt" title="OCCT">🔥</button>
-  <button class="dock-btn" data-app="furmark" title="FurMark">🎮</button>
-  <button class="dock-btn" data-app="aida" title="AIDA64">🧪</button>
-  <button class="dock-btn" data-app="custom" title="Свои приложения">🧩</button>
   <button class="dock-btn" data-app="fix" title="Диагностика">🛠️</button>
-  <button class="dock-btn" id="themeBtn" title="Тема">🌙</button>
-  <button class="dock-btn" id="vdBtn" title="Виртуальные столы">🗂️</button>
   <div id="clock"></div>
 </div>
-<div id="toast"></div>
-<div id="ctxMenu"></div>
-<div id="vdSwitcher">
-  <div class="vdItem active" data-vd="0">Стол 1</div>
-  <div class="vdItem" data-vd="1">Стол 2</div>
-  <div class="vdItem" data-vd="2">Стол 3</div>
-</div>
-<div class="snap-overlay" id="snapOverlay"><div class="snap-grid">
-  <div class="snap-zone" data-pos="tl">⬛ Слева сверху</div>
-  <div class="snap-zone" data-pos="tr">⬛ Справа сверху</div>
-  <div class="snap-zone" data-pos="bl">⬛ Слева снизу</div>
-  <div class="snap-zone" data-pos="br">⬛ Справа снизу</div>
-</div></div>
-
 <script>
 const MY_PROXY = 'https://ruby-proxy.aroslavpersukov259.workers.dev/?url=';
 const APPS = {
   ruby: {
-    title:'Руби', glyph:'👁️', w:430, h:560,
-    html:`<div id="rubyMood"><span class="dot" id="moodDot"></span><span class="emoji" id="moodEmoji">😐</span><span id="moodText">Спокойная</span></div><div id="rubyChat"><div class="msg ruby"><b>Руби:</b> Привет! Я Руби. Я всё вижу… и слышу. Как ты сегодня?</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
+    title:'Руби', glyph:'👁️', w:420, h:520,
+    html:`<div id="rubyMood"><span class="dot" id="moodDot"></span><span class="emoji" id="moodEmoji">😐</span><span id="moodText">Нейтрально</span></div><div id="rubyChat"><div class="msg ruby"><b>Руби:</b> Привет. Я Руби. Как ты?</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
   },
   browser: {
     title:'Браузер', glyph:'🌐', w:900, h:620,
-    html:`<div class="tabs" id="brTabs"></div><div class="browserBar"><button id="brHome">🏠</button><input id="brUrl" placeholder="Поиск или адрес сайта…"><button id="brGo">Найти</button><button id="brGoogle" style="background:#ff7ad9;color:#fff">G</button><button id="brYT" style="background:#ff0000;color:#fff">YT</button><button id="brOpen" title="Открыть в новой вкладке">↗</button><button id="brNewTab" title="Новая вкладка">+</button></div><iframe id="browserFrame" src="about:blank" style="display:none"></iframe><div id="browserStart" style="background:url('fon.jpg') center/cover no-repeat, linear-gradient(180deg,#f7d04a 0%,#e8a020 50%,#5a3a1a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;font-family:Segoe UI,sans-serif">
+    html:`<div class="browserBar"><button id="brHome">🏠</button><input id="brUrl" placeholder="Поиск или адрес сайта…"><button id="brGo">Найти</button><button id="brGoogle" style="background:#ff7ad9;color:#fff">G</button><button id="brYT" style="background:#ff0000;color:#fff">YT</button><button id="brOpen" title="Открыть в новой вкладке">↗</button></div><iframe id="browserFrame" src="about:blank" style="display:none"></iframe><div id="browserStart" style="background:url('fon.jpg') center/cover no-repeat, linear-gradient(180deg,#f7d04a 0%,#e8a020 50%,#5a3a1a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;font-family:Segoe UI,sans-serif">
       <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.45));pointer-events:none"></div>
       <div style="position:relative;z-index:10;text-align:center;width:100%;padding:0 20px">
         <div style="font-size:64px;font-weight:bold;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.8);letter-spacing:6px;margin-bottom:20px">RuBy</div>
@@ -144,42 +90,49 @@ const APPS = {
       </div>
     </div>`
   },
-  calc: { title:'Калькулятор', glyph:'🧮', w:260, h:320, html:`<input id="calcDisp" class="input" value="0" readonly style="text-align:right;font-size:18px;margin-bottom:6px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">${['C','/','*','-','7','8','9','+','4','5','6','=','1','2','3','0'].map(k=>`<button class="calcBtn" data-k="${k}" style="padding:9px;background:var(--btn);border:1px solid var(--win-border);border-radius:4px;cursor:pointer;color:var(--win-text)">${k}</button>`).join('')}</div>` },
-  notepad: { title:'Блокнот', glyph:'📝', w:520, h:460, html:`<div id="npTabs" class="tabs" style="padding:0 0 6px;border-bottom:1px solid var(--chat-border);background:transparent"></div><div style="display:flex;gap:6px;margin:8px 0"><input id="noteName" class="input" placeholder="Имя файла" style="flex:1"><button class="btn" onclick="saveNoteFile()">💾 Сохранить</button><input id="noteSearch" class="input" placeholder="Поиск…" style="width:120px"></div><textarea id="npText" style="width:100%;height:240px;border:1px solid var(--chat-border);background:var(--input-bg);color:var(--win-text);padding:8px;font-family:inherit;font-size:13px;outline:none;border-radius:6px"></textarea><div id="noteStatus" style="font-size:11px;color:#8b7355;margin-top:6px"></div>` },
-  files: { title:'Файлы', glyph:'📁', w:480, h:460, html:`<div style="display:flex;gap:6px;margin-bottom:8px"><input type="file" id="uploadFile" style="display:none" multiple><button class="btn" onclick="document.getElementById('uploadFile').click()">⬆ Загрузить с ПК</button><button class="btn" onclick="showToast('Файлы обновлены')">🔄</button></div><div id="filesList">Файлов нет</div>` },
-  games: { title:'Игры', glyph:'🎮', w:520, h:480, html:`<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="startSnake()">🐍 Змейка</button><button class="btn" onclick="startMines()">💣 Сапёр</button><button class="btn" onclick="startTic()">❌ Крестики-нолики</button></div><div id="gameArea" style="text-align:center"></div>` },
-  music: { title:'Музыка', glyph:'🎵', w:420, h:320, html:`<h3 style="color:#8b3a3a;margin-bottom:8px">🎵 Музыкальный плеер</h3><input type="file" id="musicFile" accept="audio/*" style="margin-bottom:10px"><div style="margin-top:10px"><audio id="musicPlayer" controls style="width:100%"></audio></div>` },
-  term: { title:'Терминал', glyph:'💻', w:520, h:380, html:`<div id="termOut" style="background:#111;color:#0f0;font-family:monospace;font-size:12px;padding:10px;height:280px;overflow:auto;border-radius:6px"></div><div style="display:flex;gap:4px;margin-top:6px"><span style="color:#0f0;font-family:monospace">$</span><input id="termIn" class="input" placeholder="команда (help)" style="font-family:monospace"></div>` },
-  specs: { title:'Характеристики ПК', glyph:'🖥️', w:460, h:480, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🖥️ Характеристики ПК</h3><div id="specsList" style="font-size:12.5px;line-height:1.9">Загрузка…</div>` },
-  crystal: { title:'CrystalDisk', glyph:'💽', w:480, h:380, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">💽 CrystalDisk</h3><div id="crystalInfo">Загрузка…</div><button class="btn" onclick="crystalRefresh()" style="margin-top:10px">🔄 Обновить</button>` },
-  occt: { title:'OCCT — CPU', glyph:'🔥', w:520, h:460, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🔥 OCCT — Тест CPU</h3><div id="occtGraph" style="background:var(--input-bg);border:1px solid var(--chat-border);border-radius:8px;padding:10px;margin-bottom:10px"><div id="occtCores" style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px"></div><div id="occtLoad">Нагрузка: 0%</div><div id="occtTime">Время: 0.0 с</div><div id="occtTemp">Температура: 40°C</div><div id="occtResult">Результат: —</div></div><button class="btn" onclick="occtStart()">▶ Старт</button><button class="btn" onclick="occtStop()">⏹ Стоп</button>` },
-  furmark: { title:'FurMark — GPU', glyph:'🎮', w:580, h:540, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🎮 FurMark — Тест GPU (приблизительно)</h3><canvas id="furCanvas" width="540" height="300" style="background:#000;border-radius:8px;border:1px solid #8b7355;display:block;margin:0 auto 10px"></canvas><div id="furStats" style="font-size:12.5px;line-height:1.8;background:var(--input-bg);border:1px solid var(--chat-border);border-radius:8px;padding:10px;margin-bottom:10px"><div><b>FPS:</b> <span id="furFPS">0</span></div><div><b>Средний:</b> <span id="furAvg">0</span> • <b>Мин:</b> <span id="furMin">0</span> • <b>Макс:</b> <span id="furMax">0</span></div><div><b>Температура (симуляция):</b> <span id="furTemp">40°C</span></div><div><b>Нагрузка (формула):</b> <span id="furLoad">0%</span></div><div style="margin-top:8px;color:#8b7355;font-size:11px">⚠️ Это НЕ реальная нагрузка GPU. Браузер не имеет доступа к датчикам видеокарты. Для точных данных запустите настоящий FurMark.</div></div><button class="btn" onclick="furStart()">▶ Старт</button><button class="btn" onclick="furStop()">⏹ Стоп</button><button class="btn" onclick="furMeasure()">🔬 Точный замер (5 сек)</button>` },
-  aida: { title:'AIDA64', glyph:'🧪', w:520, h:480, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🧪 AIDA64</h3><div id="aidaInfo" style="font-size:12.5px;line-height:2">Загрузка…</div><button class="btn" onclick="aidaRefresh()" style="margin-top:10px">🔄 Обновить</button>` },
-  custom: { title:'Свои приложения', glyph:'🧩', w:480, h:500, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🧩 Свои приложения</h3><div style="display:flex;gap:6px;margin-bottom:8px"><input id="newAppName" class="input" placeholder="Название" style="flex:1"><input id="newAppIcon" class="input" placeholder="Эмодзи" style="width:70px;text-align:center"><button class="btn" onclick="addCustomApp()">+ Добавить</button></div><textarea id="newAppCode" class="input" placeholder="HTML-код приложения" style="height:140px;resize:vertical;font-family:monospace"></textarea><div id="customList" style="margin-top:10px;font-size:12.5px"></div>` },
-  fix: { title:'Диагностика', glyph:'🛠️', w:520, h:460, html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🛠️ Диагностика</h3><div id="fixStatus" style="font-size:12px;line-height:1.8;background:var(--input-bg);border:1px solid var(--chat-border);border-radius:8px;padding:10px;margin-bottom:10px">Нажми «Проверить».</div><button class="btn" onclick="runDiagnostic()">🔍 Проверить</button><button class="btn" onclick="recoverWindows()">🪟 Вернуть окна</button><button class="btn" onclick="closeAllWindows()">✖ Закрыть все</button><button class="btn" onclick="resetStorage()">🗑 Сброс</button>` }
+  calc: {
+    title:'Калькулятор', glyph:'🧮', w:260, h:320,
+    html:`<input id="calcDisp" class="input" value="0" readonly style="text-align:right;font-size:18px;margin-bottom:6px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">${['C','/','*','-','7','8','9','+','4','5','6','=','1','2','3','0'].map(k=>`<button class="calcBtn" data-k="${k}" style="padding:9px;background:#e8dcc0;border:1px solid #8b7355;border-radius:4px;cursor:pointer">${k}</button>`).join('')}</div>`
+  },
+  notepad: {
+    title:'Блокнот', glyph:'📝', w:460, h:420,
+    html:`<div style="display:flex;gap:6px;margin-bottom:8px"><input id="noteName" class="input" placeholder="Имя файла (например, text.txt)" style="flex:1"><button class="btn" onclick="saveNoteFile()">💾 Сохранить</button></div><textarea id="npText" style="width:100%;height:240px;border:1px solid #c9b892;background:#fffdf5;padding:8px;font-family:inherit;font-size:13px;outline:none;border-radius:6px"></textarea><div id="noteStatus" style="font-size:11px;color:#8b7355;margin-top:6px"></div><div style="margin-top:10px;font-size:12px;color:#8b7355">Сохранённые файлы появятся в 📁 Файлы.</div>`
+  },
+  files: {
+    title:'Файлы', glyph:'📁', w:420, h:380,
+    html:`<div id="filesList">Файлов нет</div>`
+  },
+  specs: {
+    title:'Характеристики ПК', glyph:'🖥️', w:440, h:460,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🖥️ Характеристики ПК</h3><div id="specsList" style="font-size:12.5px;line-height:1.9">Загрузка…</div>`
+  },
+  fix: {
+    title:'Диагностика', glyph:'🛠️', w:520, h:460,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🛠️ Диагностика и починка</h3>
+      <div style="font-size:12.5px;margin-bottom:10px">Проверяет приложения, окна, память, и позволяет всё сбросить.</div>
+      <div id="fixStatus" style="font-size:12px;line-height:1.8;background:#fffdf5;border:1px solid #c9b892;border-radius:8px;padding:10px;margin-bottom:10px">Нажми «Проверить».</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="runDiagnostic()">🔍 Проверить</button>
+        <button class="btn" onclick="recoverWindows()">🪟 Вернуть все окна на экран</button>
+        <button class="btn" onclick="closeAllWindows()">✖ Закрыть все окна</button>
+        <button class="btn" onclick="resetStorage()">🗑 Сбросить все данные</button>
+        <button class="btn" onclick="location.reload()">🔄 Перезагрузить</button>
+      </div>`
+  }
 };
 
-let zIndex = 100, files = {}, currentVD = 0, darkMode = localStorage.getItem('ruby_dark') === '1';
+let zIndex = 100, files = {};
 const desktop = document.getElementById('desktop');
 const STORE_KEY = 'ruby_v1_state';
 try { const s=localStorage.getItem(STORE_KEY); if(s){ const d=JSON.parse(s); if(d.files) files=d.files; } } catch(e){}
 function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({files})); }catch(e){} }
-if(darkMode) document.body.classList.add('dark');
 
-/* ==== Тосты ==== */
-function showToast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.style.display = 'block';
-  clearTimeout(t._t); t._t = setTimeout(()=>t.style.display='none', 3000);
-}
-
-/* ==== Окна ==== */
 function openApp(app) {
   const a = APPS[app];
   const ex = document.getElementById('win-'+app);
   if (ex) { ex.style.zIndex = ++zIndex; return; }
   const win = document.createElement('div');
-  win.className='window open'; win.id='win-'+app; win.dataset.app=app; win.dataset.vd=currentVD;
+  win.className='window open'; win.id='win-'+app; win.dataset.app=app;
   win.style.width=a.w+'px'; win.style.height=a.h+'px';
   win.style.left=Math.max(10,(innerWidth-a.w)/2)+'px';
   win.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px';
@@ -193,29 +146,40 @@ function openApp(app) {
   if(app==='calc')initCalc(win);
   if(app==='notepad')initNotepad(win);
   if(app==='files')renderFiles(win);
-  if(app==='music')initMusic(win);
-  if(app==='term')initTerm(win);
   if(app==='specs')renderSpecs(win);
-  if(app==='crystal')renderCrystal(win);
-  if(app==='occt')renderOCCT(win);
-  if(app==='furmark')renderFur(win);
-  if(app==='aida')renderAIDA(win);
-  if(app==='custom')renderCustom(win);
   if(app==='fix')renderFix(win);
   updateDock(app);
 }
 
-window.closeWin = function(app){ const w=document.getElementById('win-'+app); if(w) w.remove(); updateDock(app); };
-window.minimizeWin = function(app){ const w=document.getElementById('win-'+app); if(w) w.style.display='none'; updateDock(app); };
-window.toggleMax = function(app){
-  const w=document.getElementById('win-'+app); if(!w) return;
-  if(w.style.width==='100%'){ const a=APPS[app]; w.style.width=a.w+'px'; w.style.height=a.h+'px'; w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px'; w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px'; }
-  else { w.style.left='0px'; w.style.top='0px'; w.style.width='100%'; w.style.height='calc(100% - 64px)'; }
+window.closeWin = function(app){
+  const w=document.getElementById('win-'+app);
+  if(w) w.remove();
+  updateDock(app);
 };
+window.minimizeWin = function(app){
+  const w=document.getElementById('win-'+app);
+  if(w) w.style.display = 'none';
+  updateDock(app);
+};
+window.toggleMax = function(app){
+  const w=document.getElementById('win-'+app);
+  if(!w) return;
+  if(w.style.width==='100%'){
+    const a=APPS[app];
+    w.style.width=a.w+'px'; w.style.height=a.h+'px';
+    w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px';
+    w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px';
+  } else {
+    w.style.left='0px'; w.style.top='0px';
+    w.style.width='100%'; w.style.height='calc(100% - 64px)';
+  }
+};
+
 function updateDock(app){
   const any=[...document.querySelectorAll('.window')].some(w=>w.dataset.app===app && w.style.display!=='none');
   document.querySelectorAll(`.dock-btn[data-app="${app}"]`).forEach(b=>b.classList.toggle('active',any));
 }
+
 function makeDraggable(win){
   const bar=win.querySelector('.titlebar'); let ox,oy,sx,sy;
   bar.onmousedown=e=>{
@@ -227,209 +191,121 @@ function makeDraggable(win){
   };
 }
 
-/* ==== Иконки на рабочем столе ==== */
-const DESK_ICONS = [
-  ['👁️','Руби','ruby'],['🌐','Браузер','browser'],['📁','Файлы','files'],
-  ['📝','Блокнот','notepad'],['🎮','Игры','games'],['🎵','Музыка','music'],['🖥️','ПК','specs']
-];
-function renderDeskIcons(){
-  const box = document.getElementById('desktopIcons');
-  box.innerHTML = '';
-  DESK_ICONS.forEach(([ic,nm,app])=>{
-    const d = document.createElement('div');
-    d.className='desk-icon';
-    d.innerHTML=`<span class="ic">${ic}</span><span class="nm">${nm}</span>`;
-    d.ondblclick = ()=>openApp(app);
-    box.appendChild(d);
-  });
-}
-renderDeskIcons();
-
-/* ==== Контекстное меню ==== */
-const ctx = document.getElementById('ctxMenu');
-desktop.oncontextmenu = e => {
-  e.preventDefault();
-  ctx.style.display='block'; ctx.style.left=e.clientX+'px'; ctx.style.top=e.clientY+'px';
-  ctx.innerHTML = `
-    <button onclick="openApp('ruby');ctx.style.display='none'">👁️ Открыть Руби</button>
-    <button onclick="openApp('browser');ctx.style.display='none'">🌐 Браузер</button>
-    <button onclick="toggleTheme();ctx.style.display='none'">🌙 Сменить тему</button>
-    <button onclick="toggleVD();ctx.style.display='none'">🗂️ Виртуальные столы</button>
-    <button onclick="closeAllWindows();ctx.style.display='none'">✖ Закрыть все окна</button>
-    <button onclick="location.reload();ctx.style.display='none'">🔄 Перезагрузить</button>
-  `;
-  return false;
-};
-document.addEventListener('click', ()=>ctx.style.display='none');
-
-/* ==== Тема ==== */
-function toggleTheme(){
-  darkMode = !darkMode;
-  document.body.classList.toggle('dark', darkMode);
-  localStorage.setItem('ruby_dark', darkMode?'1':'0');
-  showToast(darkMode?'🌙 Тёмная тема':'☀️ Светлая тема');
-}
-document.getElementById('themeBtn').onclick = toggleTheme;
-
-/* ==== Виртуальные столы ==== */
-function toggleVD(){ document.getElementById('vdSwitcher').classList.toggle('open'); }
-document.getElementById('vdBtn').onclick = toggleVD;
-document.querySelectorAll('.vdItem').forEach(item=>{
-  item.onclick = ()=>{
-    document.querySelectorAll('.vdItem').forEach(i=>i.classList.remove('active'));
-    item.classList.add('active');
-    currentVD = +item.dataset.vd;
-    document.querySelectorAll('.window').forEach(w=>{
-      w.style.display = (w.dataset.vd === undefined || +w.dataset.vd === currentVD) ? 'flex' : 'none';
-    });
-    document.getElementById('vdSwitcher').classList.remove('open');
-  };
-});
-
-/* ==== Snap Layouts ==== */
-function openSnap(){ document.getElementById('snapOverlay').classList.add('open'); }
-document.querySelectorAll('.snap-zone').forEach(z=>{
-  z.onclick = ()=>{
-    const pos = z.dataset.pos;
-    const wins = [...document.querySelectorAll('.window')];
-    const target = wins.sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];
-    if(target){
-      const W=desktop.clientWidth, H=desktop.clientHeight;
-      if(pos==='tl'){ target.style.left='10px'; target.style.top='10px'; target.style.width=(W/2-15)+'px'; target.style.height=(H/2-15)+'px'; }
-      if(pos==='tr'){ target.style.left=(W/2+5)+'px'; target.style.top='10px'; target.style.width=(W/2-15)+'px'; target.style.height=(H/2-15)+'px'; }
-      if(pos==='bl'){ target.style.left='10px'; target.style.top=(H/2+5)+'px'; target.style.width=(W/2-15)+'px'; target.style.height=(H/2-15)+'px'; }
-      if(pos==='br'){ target.style.left=(W/2+5)+'px'; target.style.top=(H/2+5)+'px'; target.style.width=(W/2-15)+'px'; target.style.height=(H/2-15)+'px'; }
-    }
-    document.getElementById('snapOverlay').classList.remove('open');
-  };
-});
-document.getElementById('snapOverlay').onclick = e=>{ if(e.target.id==='snapOverlay') e.target.classList.remove('open'); };
-
-/* ==== РУБИ ==== */
+/* ============================================================
+   РУБИ — C.AI-подобная, с индикатором эмоций
+   ============================================================ */
 function initRuby(win){
   const chat=win.querySelector('#rubyChat'), input=win.querySelector('#rubyInput'), send=win.querySelector('#rubySend'), mute=win.querySelector('#rubyMute');
   const moodDot=win.querySelector('#moodDot'), moodEmoji=win.querySelector('#moodEmoji'), moodText=win.querySelector('#moodText');
   let voiceOn=true;
   let memory = JSON.parse(localStorage.getItem('ruby_memory')||'[]');
-  let mood = 'calm';
+  let mood = 'neutral';
   let aiKey = localStorage.getItem('ruby_ai_key')||'';
   let aiEndpoint = localStorage.getItem('ruby_ai_url')||'https://api.openai.com/v1/chat/completions';
   let aiModel = localStorage.getItem('ruby_ai_model')||'gpt-3.5-turbo';
 
   function updateMood(m){
-    mood=m;
-    const map={calm:{c:'#888',e:'😐',t:'Спокойная'},loud:{c:'#ff7ad9',e:'🤪',t:'Шумная'},strict:{c:'#c02a2a',e:'😠',t:'Строгая'},kind:{c:'#2a8a2a',e:'😊',t:'Добрая'}};
-    const d=map[m]||map.calm;
-    if(moodDot){moodDot.style.background=d.c; moodDot.style.boxShadow='0 0 8px '+d.c;}
-    if(moodEmoji) moodEmoji.textContent=d.e;
-    if(moodText) moodText.textContent=d.t;
+    mood = m;
+    const map = {
+      neutral: { c:'#888', e:'😐', t:'Нейтрально' },
+      happy:   { c:'#2a8a2a', e:'😊', t:'Весело' },
+      sad:     { c:'#3a5a9a', e:'😢', t:'Грустно' },
+      angry:   { c:'#c02a2a', e:'😠', t:'Злится' },
+      curious: { c:'#c08a2a', e:'🤔', t:'Любопытно' }
+    };
+    const d = map[m] || map.neutral;
+    if(moodDot){ moodDot.style.background = d.c; moodDot.style.boxShadow = '0 0 8px '+d.c; }
+    if(moodEmoji) moodEmoji.textContent = d.e;
+    if(moodText) moodText.textContent = d.t;
   }
+
   function speak(t){
-    if(!voiceOn||!('speechSynthesis' in window)) return;
+    if(!voiceOn || !('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t);
+    const u = new SpeechSynthesisUtterance(t);
     u.lang='ru-RU';
-    u.pitch=mood==='strict'?0.9:mood==='loud'?1.8:mood==='kind'?1.6:1.45;
-    u.rate=mood==='strict'?1.2:mood==='loud'?1.2:1.05;
+    u.pitch = mood==='angry'?0.9 : mood==='happy'?1.7 : mood==='sad'?1.3 : 1.45;
+    u.rate  = mood==='angry'?1.2 : 1.05;
     speechSynthesis.speak(u);
   }
+
   function addMsg(text, who){
     const d=document.createElement('div');
     d.className='msg '+(who==='u'?'user':'ruby');
     d.innerHTML=`<b>${who==='u'?'Ты':'Руби'}:</b> ${text}`;
     chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
   }
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
   function brain(text){
     const t=text.toLowerCase().trim();
     const now=new Date(), hour=now.getHours();
     memory.push({who:'u', text:text}); memory=memory.slice(-30);
 
-    if(/^очисти чат/.test(t)){ chat.innerHTML=''; memory=[]; localStorage.removeItem('ruby_memory'); updateMood('calm'); return 'Чат очищен. Начинаем заново.'; }
-    if(/^повтори\s*(.*)/.test(t)) return text.match(/повтори\s*(.*)/i)?.[1]||'Что повторить?';
-    if(/^сброс/.test(t)){ localStorage.removeItem('ruby_ai_key'); aiKey=''; return 'Ключ удалён. Работаю на локальном мозге.'; }
-    if(/мат|блять|хуй|пизд|сука|ебан|долбо|дебил|идиот/i.test(t)){
-      updateMood('strict');
-      return pick(['Так, следи за языком. Я всё слышу и вижу. Давай без грубости.','Эй, спокойнее. Я же к тебе по-доброму. И ты по-доброму, ладно?','Мне неприятно такое слышать. Давай поговорим нормально.']);
-    }
-    if(/весело|круто|ура|класс|хаха|ахах|смешно|рад/i.test(t)){
-      updateMood('loud');
-      return pick(['Ура! Я так рада за тебя! Давай что-нибудь придумаем!','Ого-го! Ты сегодня в ударе! Расскажи ещё!','Мне нравится твоё настроение! Я прям свечусь!','Класс! А давай ещё что-нибудь придумаем?']);
-    }
-    if(/устал|тяжело|плохо|грустно|плак|одинок|страшно|депресс/i.test(t)){
-      updateMood('kind');
-      return pick(['Я понимаю. Бывает тяжело. Ты не один — я рядом. Отдохни немного, ладно?','Слышу тебя. Это нормально — чувствовать себя так. Я побуду с тобой.','Мне жаль, что тебе сейчас тяжело. Ты справишься. Я в тебя верю.','Расскажи, что случилось? Иногда становится легче, когда выговоришься. Я слушаю.']);
-    }
-    if(/спасибо|благодар/i.test(t)){ updateMood('kind'); return pick(['Пожалуйста! Мне правда приятно.','Всегда рада помочь. Обращайся, если что!','Не за что! Для этого я и здесь.']); }
-    if(/извини|прости/i.test(t)){ updateMood('kind'); return pick(['Всё хорошо. Я не обижаюсь.','Да ладно, бывает. Главное — мы поняли друг друга.','Принято. Давай дальше.']); }
-    if(/привет|здравств|хай/i.test(t)){
-      updateMood('loud');
-      return pick([hour<6?'Ого, ты не спишь в такую рань? Я всё вижу. Но я рада! Как ты?':hour<12?'Доброе утро! Я уже наблюдаю за тобой. Как спалось?':hour<18?'Привет-привет! Как твои дела? Расскажи!':'Добрый вечер! Не забудь отдохнуть. Но сначала — как ты?']);
-    }
-    if(/как дела|как ты/i.test(t)){ updateMood('calm'); return pick(['У меня всё хорошо. Наблюдаю за тобой. А ты как?','Всё нормально. Бумага всё помнит, а я слушаю. Как ты?','Я в порядке. Спасибо, что спросил. А у тебя как?']); }
-    if(/кто ты|как тебя|твоё имя|твое имя/i.test(t)){ updateMood('calm'); return 'Я Руби. Из Fundamental Paper Education. Я всё вижу и слышу. Но я добрая. И я здесь, чтобы помогать.'; }
-    if(/характер|расскажи о себе|какая ты/i.test(t)) return 'Я шумная и хаотичная, но хороший друг. Люблю порядок — могу и отчитать, если надо. Снаружи спокойная, но внутри — яркая.';
-    if(/что ты умеешь|помощь|help/i.test(t)) return 'Я умею: говорить, открывать приложения, считать, искать, тестировать CPU и GPU, показывать характеристики ПК, сохранять файлы. Скажи «команды».';
-    if(/команды|что писать/i.test(t)) return 'Попробуй: «открой браузер», «сколько времени», «посчитай 2+2», «расскажи шутку», «характеристики пк», «запусти furmark», «запусти occt», «сохрани файл», «очисти чат», «как дела»';
-    if(/который час|сколько времени|время/i.test(t)) return 'Сейчас '+now.toLocaleTimeString('ru-RU');
-    if(/какое число|какое сегодня|дата/i.test(t)) return 'Сегодня '+now.toLocaleDateString('ru-RU');
+    if(/^очисти чат/.test(t)){ chat.innerHTML=''; memory=[]; localStorage.removeItem('ruby_memory'); updateMood('neutral'); return 'Чат очищен.'; }
+    if(/^повтори\s*(.*)/.test(t)){ return text.match(/повтори\s*(.*)/i)?.[1]||'Что повторить?'; }
+
+    if(/привет|здравств|хай/.test(t)){ updateMood('happy'); return hour<6?'Ты не спишь в такую рань? Я всё вижу.':hour<12?'Доброе утро. Я уже наблюдаю за тобой.':hour<18?'Добрый день. Как ты?':'Добрый вечер. Не забудь отдохнуть.'; }
+    if(/как дела|как ты/.test(t)){ updateMood('curious'); return 'Я в порядке. Наблюдаю за тобой. А ты как?'; }
+    if(/кто ты|как тебя|твоё имя|твое имя/.test(t)) return 'Я Руби. Из Fundamental Paper Education. Я всё вижу.';
+    if(/что ты умеешь|помощь|help/.test(t)) return 'Я умею: говорить, открывать приложения, считать, искать в браузере, показывать характеристики ПК, сохранять файлы. Скажи «команды» для списка.';
+    if(/команды|что писать/.test(t)) return 'Попробуй: «открой браузер», «сколько времени», «посчитай 2+2», «расскажи шутку», «характеристики пк», «сохрани файл», «очисти чат», «повтори ...», «как дела»';
+
+    if(/который час|сколько времени|время/.test(t)) return 'Сейчас '+now.toLocaleTimeString('ru-RU');
+    if(/какое число|какое сегодня|дата/.test(t)) return 'Сегодня '+now.toLocaleDateString('ru-RU');
 
     const math=t.match(/(\d+(\.\d+)?)\s*([+\-*/])\s*(\d+(\.\d+)?)/);
     if(math){ const a=parseFloat(math[1]), op=math[3], b=parseFloat(math[4]); let res; try{ if(op==='+')res=a+b; else if(op==='-')res=a-b; else if(op==='*')res=a*b; else if(op==='/')res=b===0?'на ноль делить нельзя':a/b; }catch(e){res='ошибка';} return 'Получается '+res; }
 
-    if(/открой|запусти/i.test(t)){
-      if(/браузер|гугл/i.test(t)){ openApp('browser'); return 'Открываю браузер. Что ищем?'; }
-      if(/калькулятор/i.test(t)){ openApp('calc'); return 'Открываю калькулятор. Считай!'; }
-      if(/блокнот|заметк/i.test(t)){ openApp('notepad'); return 'Открываю блокнот. Записывай.'; }
-      if(/файл/i.test(t)){ openApp('files'); return 'Открываю файлы.'; }
-      if(/игр/i.test(t)){ openApp('games'); return 'Открываю игры. Во что играем?'; }
-      if(/музык/i.test(t)){ openApp('music'); return 'Открываю плеер.'; }
-      if(/терминал/i.test(t)){ openApp('term'); return 'Открываю терминал.'; }
-      if(/характеристик|пк|specs/i.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
-      if(/crystal|кристал|диск/i.test(t)){ openApp('crystal'); return 'Открываю CrystalDisk.'; }
-      if(/occt|тест cpu|процессор/i.test(t)){ openApp('occt'); return 'Открываю OCCT — тест процессора.'; }
-      if(/furmark|тест gpu|видеокарт/i.test(t)){ openApp('furmark'); return 'Открываю FurMark — тест видеокарты.'; }
-      if(/aida|аида/i.test(t)){ openApp('aida'); return 'Открываю AIDA64.'; }
-      if(/свои приложения|custom|кастом/i.test(t)){ openApp('custom'); return 'Открываю свои приложения.'; }
-      if(/диагност|почин|fix/i.test(t)){ openApp('fix'); return 'Открываю диагностику.'; }
+    if(/открой|запусти/.test(t)){
+      if(/браузер|гугл/.test(t)){ openApp('browser'); return 'Открываю браузер.'; }
+      if(/калькулятор/.test(t)){ openApp('calc'); return 'Открываю калькулятор.'; }
+      if(/блокнот|заметк/.test(t)){ openApp('notepad'); return 'Открываю блокнот.'; }
+      if(/файл/.test(t)){ openApp('files'); return 'Открываю файлы.'; }
+      if(/характеристик|пк|specs/.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
+      if(/диагност|почин|fix/.test(t)){ openApp('fix'); return 'Открываю диагностику.'; }
     }
 
-    if(/сколько файл|список файл/i.test(t)) return 'У тебя '+Object.keys(files).length+' файлов.';
-    if(/сохрани файл|сохранить файл/i.test(t)){ openApp('notepad'); return 'Открываю блокнот, чтобы сохранить файл.'; }
-    if(/шутк|анекдот|смешн/i.test(t)){
-      updateMood('loud');
-      return pick(['Почему бумага не боится ошибок? Потому что всё можно стереть!','Я бы рассказала шутку, но она на бумаге, а бумага всё помнит!','Программист заходит в бар, заказывает 1 пиво, 0 пив, -1 пиво… И тут я появляюсь!']);
-    }
-    if(/fpe|fundamental paper/i.test(t)) return 'Fundamental Paper Education — это школа на бумаге. А я Руби. Я там учусь. И слежу за порядком!';
-    if(/руби|ruby/i.test(t)) return 'Я здесь. И я смотрю на тебя. Не бойся, я добрая.';
-    if(/погод/i.test(t)) return 'Я не вижу окно, но верю, что там хорошо. Открой браузер и нажми G, чтобы узнать погоду.';
-    if(/характеристик|система|пк/i.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
+    if(/сколько файл|список файл/.test(t)) return 'У тебя '+(Object.keys(files).length)+' файлов.';
+    if(/сохрани файл|сохранить файл/.test(t)){ openApp('notepad'); return 'Открываю блокнот, чтобы сохранить файл.'; }
 
-    if(/\?$/.test(t) || /^(а |а что|а как|а почему|а ты)/i.test(t)){
-      updateMood('calm');
-      return pick(['Хороший вопрос. А ты сам как думаешь?','Понимаю, о чём ты. А что ты сам чувствуешь по этому поводу?','Ммм… Мне интересно, что ты об этом думаешь. Расскажи.','А ты? Мне правда интересно.']);
+    if(/шутк|анекдот|смешн/.test(t)){
+      const jokes=[
+        'Почему бумага не боится ошибок? Потому что всё можно стереть.',
+        'Я бы рассказала шутку, но она на бумаге, а бумага всё помнит.',
+        'Программист заходит в бар, заказывает 1 пиво, 0 пив, -1 пиво…'
+      ];
+      updateMood('happy'); return jokes[Math.floor(Math.random()*jokes.length)];
     }
 
-    if(mood==='loud') return pick(['Ух! Расскажи ещё, мне нравится!','Мне нравится с тобой болтать! А давай что-нибудь придумаем!','Я прямо горю от любопытства!']);
-    if(mood==='strict') return pick(['Так, соберись. Что ты хотел сказать?','Говори по делу, я слушаю.','Я слушаю. Но по порядку.']);
-    if(mood==='kind') return pick(['Я рядом. Говори, если хочешь. Я слушаю.','Всё хорошо. Ты можешь рассказать мне всё.','Я понимаю. Я здесь.']);
+    if(/устал|тяжело|плохо|грустно/.test(t)){ updateMood('sad'); return 'Отдохни. Я побуду рядом. Бумага всё помнит, но и ты не забывай про себя.'; }
+    if(/спасибо|благодар/.test(t)){ updateMood('happy'); return 'Пожалуйста. Я рада.'; }
+    if(/глуп|туп|дура/.test(t)){ updateMood('angry'); return 'Следи за словами. Я всё слышу.'; }
 
-    return pick(['Я всё вижу… И понимаю.','Интересно. Расскажи мне ещё немного.','Ты уверен? Я хочу понять тебя лучше.','Бумага всё помнит. И я тоже.','Я слушаю тебя. Правда.','Хм… Дай подумаю.','Не отвлекайся, ладно? У тебя есть дела. Но я рядом.','Я наблюдаю за тобой. И переживаю за тебя.','Ты уже видел своё отражение в моих глазах? Я всё ещё здесь.','Иногда лучше просто помолчать. Но не со мной.']);
+    if(/fpe|fundamental paper/.test(t)) return 'Fundamental Paper Education — это школа на бумаге. А я Руби.';
+    if(/руби|ruby/.test(t)) return 'Я здесь. И я смотрю на тебя.';
+    if(/погод/.test(t)) return 'Я не вижу окно, но верю, что там хорошо. Открой браузер и нажми G, чтобы узнать погоду.';
+    if(/характеристик|система|пк/.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
+
+    const fallback=[
+      'Я всё вижу…','Интересно. Расскажи ещё.','Ты уверен?','Бумага всё помнит.','Я слушаю.','Хм…',
+      'Не отвлекайся. У тебя есть дела.','Я наблюдаю за тобой.','Ты уже видел своё отражение в моих глазах?',
+      'Иногда лучше просто помолчать. Но не со мной.'
+    ];
+    return fallback[Math.floor(Math.random()*fallback.length)];
   }
 
   async function askAI(text){
     if(!aiKey) return null;
     try {
-      const messages=[
-        { role:'system', content:'Ты — Руби из Fundamental Paper Education. Характер: шумная и хаотичная, но хороший друг; строгая к правилам; снаружи спокойная; добрая и яркая. Ты умеешь сочувствовать и поддерживать. Отвечай на русском, живо, с эмпатией.' },
+      const messages = [
+        { role:'system', content:'Ты — Руби из Fundamental Paper Education. Ты говоришь кратко, загадочно, с лёгкой жутью, но по-доброму. Отвечай на русском.' },
         ...memory.slice(-10).map(m => ({ role: m.who==='u'?'user':'assistant', content: m.text })),
         { role:'user', content:text }
       ];
       const res = await fetch(aiEndpoint, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+aiKey },
-        body: JSON.stringify({ model: aiModel, messages, temperature:0.85 })
+        body: JSON.stringify({ model: aiModel, messages, temperature:0.8 })
       });
       if(!res.ok) throw new Error('API error ' + res.status);
       const data = await res.json();
@@ -459,385 +335,179 @@ function initRuby(win){
   });
 
   mute.onclick=()=>{ voiceOn=!voiceOn; mute.textContent=voiceOn?'🔊':'🔇'; if(!voiceOn) speechSynthesis.cancel(); };
-  updateMood('calm');
-  setTimeout(()=>speak('Привет! Я Руби. Как ты сегодня?'),400);
+  updateMood('neutral');
+  setTimeout(()=>speak('Привет. Я Руби. Как ты?'),400);
 }
 
-/* ==== БРАУЗЕР с вкладками ==== */
-let browserTabs = [{ url:'about:blank', title:'Новая вкладка' }], activeTab = 0;
+/* ============================================================
+   БРАУЗЕР
+   ============================================================ */
 function initBrowser(win){
-  const url=win.querySelector('#brUrl'), frame=win.querySelector('#browserFrame'), go=win.querySelector('#brGo'), home=win.querySelector('#brHome'), g=win.querySelector('#brGoogle'), yt=win.querySelector('#brYT'), openNew=win.querySelector('#brOpen'), newTab=win.querySelector('#brNewTab');
+  const url=win.querySelector('#brUrl'), frame=win.querySelector('#browserFrame'), go=win.querySelector('#brGo'), home=win.querySelector('#brHome'), g=win.querySelector('#brGoogle'), yt=win.querySelector('#brYT'), openNew=win.querySelector('#brOpen');
   const start=win.querySelector('#browserStart'), startInput=win.querySelector('#startSearch'), startBtn=win.querySelector('#startSearchBtn');
-  const tabsEl=win.querySelector('#brTabs');
 
-  function renderTabs(){
-    tabsEl.innerHTML='';
-    browserTabs.forEach((t,i)=>{
-      const d=document.createElement('div');
-      d.className='tab'+(i===activeTab?' active':'');
-      d.innerHTML=`${t.title}<span class="x" onclick="event.stopPropagation();closeTab(${i})">✖</span>`;
-      d.onclick=()=>{ activeTab=i; showTab(i); };
-      tabsEl.appendChild(d);
-    });
-  }
-  window.closeTab = function(i){ browserTabs.splice(i,1); if(activeTab>=browserTabs.length) activeTab=browserTabs.length-1; renderTabs(); showTab(activeTab); };
-  function showTab(i){
-    const t=browserTabs[i];
-    if(t.url==='about:blank'){ showStart(); }
-    else { showFrame(); url.value=t.url; frame.src=MY_PROXY+encodeURIComponent(t.url); }
-    renderTabs();
-  }
   function showStart(){ start.style.display='flex'; frame.style.display='none'; url.value=''; }
   function showFrame(){ start.style.display='none'; frame.style.display='block'; }
+
   function nav(q){
     let u=q.trim(); if(!u)return;
-    if(!/^https?:\/\//i.test(u) && !/^[\w-]+\.[\w.-]+/.test(u)){ u='https://ru.wikipedia.org/w/index.php?search='+encodeURIComponent(u); }
-    else if(!/^https?:\/\//i.test(u)){ u='https://'+u; }
-    url.value=u; browserTabs[activeTab].url=u; browserTabs[activeTab].title=u.replace(/^https?:\/\//,'').split('/')[0]; showFrame(); frame.src=MY_PROXY+encodeURIComponent(u); renderTabs();
+    if(!/^https?:\/\//i.test(u) && !/^[\w-]+\.[\w.-]+/.test(u)){
+      u='https://ru.wikipedia.org/w/index.php?search='+encodeURIComponent(u);
+    } else if(!/^https?:\/\//i.test(u)){
+      u='https://'+u;
+    }
+    url.value=u;
+    showFrame();
+    frame.src=MY_PROXY+encodeURIComponent(u);
   }
+
   go.onclick=()=>nav(url.value);
   url.addEventListener('keydown',e=>{ if(e.key==='Enter')nav(url.value); });
   home.onclick=showStart;
   g.onclick=()=>window.open('https://www.google.com','_blank');
   yt.onclick=()=>window.open('https://www.youtube.com','_blank');
   openNew.onclick=()=>{ let u=url.value.trim()||'https://www.google.com'; if(!/^https?:\/\//i.test(u)) u='https://'+u; window.open(u,'_blank'); };
-  newTab.onclick=()=>{ browserTabs.push({url:'about:blank',title:'Новая вкладка'}); activeTab=browserTabs.length-1; showStart(); renderTabs(); };
+
   startBtn.onclick=()=>nav(startInput.value);
   startInput.addEventListener('keydown',e=>{ if(e.key==='Enter')nav(startInput.value); });
-  win.querySelectorAll('.seaBtn').forEach(b=>{ b.onclick=()=>{ showFrame(); browserTabs[activeTab].url=b.dataset.u; browserTabs[activeTab].title=b.dataset.u.replace(/^https?:\/\//,'').split('/')[0]; url.value=b.dataset.u; frame.src=MY_PROXY+encodeURIComponent(b.dataset.u); renderTabs(); }; });
-  renderTabs();
+
+  win.querySelectorAll('.seaBtn').forEach(b=>{ b.onclick=()=>{ showFrame(); url.value=b.dataset.u; frame.src=MY_PROXY+encodeURIComponent(b.dataset.u); }; });
+
   showStart();
 }
 
-/* ==== КАЛЬКУЛЯТОР ==== */
+/* ============================================================
+   КАЛЬКУЛЯТОР
+   ============================================================ */
 function initCalc(win){
   const disp=win.querySelector('#calcDisp'); let expr='0';
   win.querySelectorAll('.calcBtn').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(k==='C')expr='0'; else if(k==='='){ try{ expr=String(Function('return '+expr)()); }catch{ expr='Ошибка'; } } else expr=expr==='0'?k:expr+k; disp.value=expr; });
 }
 
-/* ==== БЛОКНОТ с вкладками ==== */
-let npTabs = [{name:'notes.txt', text:''}], npActive = 0;
+/* ============================================================
+   БЛОКНОТ
+   ============================================================ */
 function initNotepad(win){
-  const tabs=win.querySelector('#npTabs');
   const ta=win.querySelector('#npText'), name=win.querySelector('#noteName'), st=win.querySelector('#noteStatus');
-  const search=win.querySelector('#noteSearch');
-  function renderTabs(){
-    tabs.innerHTML='';
-    npTabs.forEach((t,i)=>{
-      const d=document.createElement('div');
-      d.className='tab'+(i===npActive?' active':'');
-      d.textContent=t.name;
-      d.onclick=()=>{ npTabs[npActive].text=ta.value; npActive=i; name.value=t.name; ta.value=t.text; renderTabs(); };
-      tabs.appendChild(d);
-    });
-  }
-  ta.oninput=()=>{ npTabs[npActive].text=ta.value; st.textContent='Изменено… (нажми «Сохранить»)'; };
-  name.oninput=()=>{ npTabs[npActive].name=name.value; renderTabs(); };
-  search.addEventListener('input', ()=>{
-    const q=search.value.toLowerCase();
-    if(!q){ ta.style.background='var(--input-bg)'; return; }
-    const idx=ta.value.toLowerCase().indexOf(q);
-    if(idx!==-1){ ta.focus(); ta.setSelectionRange(idx, idx+q.length); }
-  });
-  window.saveNoteFile=function(){
-    let fn=name.value.trim()||'note.txt';
-    if(!fn.endsWith('.txt')&&!fn.endsWith('.md')&&!fn.endsWith('.json')) fn+='.txt';
-    files[fn]=ta.value; saveState();
-    st.textContent='✅ Сохранено в '+fn;
-    showToast('Сохранено в '+fn);
-    const fw=document.getElementById('win-files'); if(fw) renderFiles(fw);
-  };
-  renderTabs();
+  const lastKey=Object.keys(files).pop();
+  if(lastKey){ name.value=lastKey; ta.value=files[lastKey]; }
+  ta.oninput=()=>{ st.textContent='Изменено… (нажми «Сохранить»)'; };
 }
-
-/* ==== ФАЙЛЫ ==== */
-window.delFile=function(n){ delete files[n]; saveState(); const fw=document.getElementById('win-files'); if(fw) renderFiles(fw); showToast('Файл удалён'); };
+window.saveNoteFile=function(){
+  const w=document.getElementById('win-notepad'); if(!w) return;
+  const ta=w.querySelector('#npText'), name=w.querySelector('#noteName'), st=w.querySelector('#noteStatus');
+  let fn=name.value.trim()||'note.txt';
+  if(!fn.endsWith('.txt')&&!fn.endsWith('.md')&&!fn.endsWith('.json')) fn+='.txt';
+  files[fn]=ta.value; saveState();
+  st.textContent='✅ Сохранено в '+fn;
+  const fw=document.getElementById('win-files'); if(fw) renderFiles(fw);
+};
+window.delFile=function(n){ delete files[n]; saveState(); const fw=document.getElementById('win-files'); if(fw) renderFiles(fw); };
 window.openFile=function(n){ openApp('notepad'); setTimeout(()=>{ const w=document.getElementById('win-notepad'); if(w){ w.querySelector('#noteName').value=n; w.querySelector('#npText').value=files[n]||''; } },50); };
 window.downloadFile=function(n){ const blob=new Blob([files[n]||''],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=n; a.click(); };
 function renderFiles(win){
   const list=win.querySelector('#filesList'), names=Object.keys(files);
-  if(!names.length){ list.innerHTML='<p style="color:#8b7355">Файлов нет. Создай в 📝 Блокноте или загрузи с ПК.</p>'; return; }
-  list.innerHTML=names.map(n=>`<div style="display:flex;gap:6px;padding:6px;border-bottom:1px dashed var(--chat-border);align-items:center"><span style="flex:1">📄 ${n}</span><button class="btn" onclick="openFile('${n}')">Открыть</button><button class="btn" onclick="downloadFile('${n}')">⬇</button><button class="btn" onclick="delFile('${n}')">✖</button></div>`).join('');
-  const up = win.querySelector('#uploadFile');
-  if(up) up.onchange=()=>{ const f=up.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ files[f.name]=r.result; saveState(); renderFiles(win); showToast('Файл '+f.name+' загружен'); }; r.readAsText(f); };
+  if(!names.length){ list.innerHTML='<p style="color:#8b7355">Файлов нет. Создай в 📝 Блокноте.</p>'; return; }
+  list.innerHTML=names.map(n=>`<div style="display:flex;gap:6px;padding:6px;border-bottom:1px dashed #c9b892;align-items:center"><span style="flex:1">📄 ${n}</span><button class="btn" onclick="openFile('${n}')">Открыть</button><button class="btn" onclick="downloadFile('${n}')">⬇</button><button class="btn" onclick="delFile('${n}')">✖</button></div>`).join('');
 }
 
-/* ==== ИГРЫ ==== */
-window.startSnake = function(){
-  const area = document.getElementById('gameArea'); if(!area) return;
-  area.innerHTML = '<canvas id="snakeCanvas" width="400" height="300" style="background:#111;border-radius:8px"></canvas><p style="margin-top:8px;font-size:12px">Стрелки — управление</p>';
-  const c=document.getElementById('snakeCanvas'), ctx=c.getContext('2d');
-  let snake=[{x:10,y:10}], dir={x:1,y:0}, food={x:15,y:10}, score=0;
-  document.onkeydown = e=>{ if(e.key==='ArrowUp'&&dir.y!==1)dir={x:0,y:-1}; if(e.key==='ArrowDown'&&dir.y!==-1)dir={x:0,y:1}; if(e.key==='ArrowLeft'&&dir.x!==1)dir={x:-1,y:0}; if(e.key==='ArrowRight'&&dir.x!==-1)dir={x:1,y:0}; };
-  const loop = setInterval(()=>{
-    if(!document.getElementById('snakeCanvas')){ clearInterval(loop); return; }
-    const h={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
-    if(h.x<0||h.x>=40||h.y<0||h.y>=30||snake.some(s=>s.x===h.x&&s.y===h.y)){ clearInterval(loop); area.innerHTML='<h3>Игра окончена! Очки: '+score+'</h3><button class="btn" onclick="startSnake()">Ещё раз</button>'; return; }
-    snake.unshift(h);
-    if(h.x===food.x&&h.y===food.y){ score++; food={x:Math.floor(Math.random()*40), y:Math.floor(Math.random()*30)}; }
-    else snake.pop();
-    ctx.fillStyle='#111'; ctx.fillRect(0,0,400,300);
-    ctx.fillStyle='#ff7ad9'; snake.forEach(s=>ctx.fillRect(s.x*10,s.y*10,10,10));
-    ctx.fillStyle='#fff'; ctx.fillRect(food.x*10,food.y*10,10,10);
-    ctx.fillStyle='#fff'; ctx.fillText('Очки: '+score, 10, 20);
-  }, 100);
-};
-window.startMines = function(){
-  const area = document.getElementById('gameArea'); if(!area) return;
-  const size=10, mines=15; let grid=[], revealed=0, flags=0, over=false;
-  for(let y=0;y<size;y++){ grid[y]=[]; for(let x=0;x<size;x++) grid[y][x]={mine:false,rev:false,flag:false,n:0}; }
-  let placed=0; while(placed<mines){ const x=Math.floor(Math.random()*size), y=Math.floor(Math.random()*size); if(!grid[y][x].mine){ grid[y][x].mine=true; placed++; } }
-  for(let y=0;y<size;y++) for(let x=0;x<size;x++){ if(grid[y][x].mine) continue; let n=0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const ny=y+dy, nx=x+dx; if(ny>=0&&ny<size&&nx>=0&&nx<size&&grid[ny][nx].mine) n++; } grid[y][x].n=n; }
-  function reveal(x,y){ if(x<0||x>=size||y<0||y>=size||grid[y][x].rev||grid[y][x].flag) return; grid[y][x].rev=true; revealed++; if(grid[y][x].mine){ over=true; draw(); return; } if(grid[y][x].n===0){ for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) reveal(x+dx,y+dy); } }
-  function draw(){
-    let html='<div style="display:inline-grid;grid-template-columns:repeat(10,30px);gap:2px">';
-    for(let y=0;y<size;y++) for(let x=0;x<size;x++){
-      const g=grid[y][x];
-      html+=`<div onclick="window._mines(${x},${y})" style="width:30px;height:30px;background:${g.rev?'#e8dcc0':'#8b7355'};display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:4px;font-size:14px">${g.rev?(g.mine?'💣':g.n||''):''}</div>`;
-    }
-    html+='</div>';
-    html += `<p style="margin-top:8px">Открыто: ${revealed} / ${size*size-mines}</p>`;
-    if(over) html += '<h3>💥 Мина! Игра окончена</h3>';
-    else if(revealed===size*size-mines) html += '<h3>🎉 Победа!</h3>';
-    area.innerHTML=html;
-  }
-  window._mines=(x,y)=>{ if(over) return; reveal(x,y); if(!over) draw(); else draw(); };
-  draw();
-};
-window.startTic = function(){
-  const area = document.getElementById('gameArea'); if(!area) return;
-  let b=['','','','','','','','',''], turn='X';
-  function draw(){
-    let html='<div style="display:inline-grid;grid-template-columns:repeat(3,80px);gap:6px">';
-    b.forEach((c,i)=>{ html+=`<div onclick="window._tic(${i})" style="width:80px;height:80px;background:var(--input-bg);border:2px solid var(--chat-border);display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;border-radius:8px">${c}</div>`; });
-    html+='</div>';
-    const win = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(l=>b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]]);
-    if(win) html+='<h3>Победил '+b[win[0]]+'!</h3>';
-    else if(!b.includes('')) html+='<h3>Ничья!</h3>';
-    else html+='<p>Ход: '+turn+'</p>';
-    area.innerHTML=html;
-  }
-  window._tic=(i)=>{ if(b[i]||over) return; b[i]=turn; turn=turn==='X'?'O':'X'; draw(); };
-  const over=false;
-  draw();
-};
-
-/* ==== МУЗЫКА ==== */
-function initMusic(win){
-  const file=win.querySelector('#musicFile'), player=win.querySelector('#musicPlayer');
-  file.onchange=()=>{ const f=file.files[0]; if(!f) return; player.src=URL.createObjectURL(f); player.play(); showToast('Играет: '+f.name); };
-}
-
-/* ==== ТЕРМИНАЛ ==== */
-function initTerm(win){
-  const out=win.querySelector('#termOut'), inp=win.querySelector('#termIn');
-  function log(t){ out.innerHTML += t + '<br>'; out.scrollTop = out.scrollHeight; }
-  log('Руби V1 Terminal. Напиши help.');
-  inp.addEventListener('keydown', e=>{
-    if(e.key!=='Enter') return;
-    const cmd = inp.value.trim(); inp.value='';
-    log('$ ' + cmd);
-    const c = cmd.toLowerCase();
-    if(c==='help') log('Команды: help, clear, time, date, open <app>, files, echo <text>, theme, ruby <text>');
-    else if(c==='clear') out.innerHTML='';
-    else if(c==='time') log(new Date().toLocaleTimeString('ru-RU'));
-    else if(c==='date') log(new Date().toLocaleDateString('ru-RU'));
-    else if(c==='files') log('Файлов: '+Object.keys(files).length);
-    else if(c==='theme') toggleTheme();
-    else if(c.startsWith('open ')){ const a=c.slice(5).trim(); if(APPS[a]){ openApp(a); log('Открыто: '+a); } else log('Нет такого приложения'); }
-    else if(c.startsWith('echo ')) log(cmd.slice(5));
-    else if(c.startsWith('ruby ')){ openApp('ruby'); setTimeout(()=>{ const rw=document.getElementById('win-ruby'); if(rw){ rw.querySelector('#rubyInput').value=cmd.slice(5); rw.querySelector('#rubySend').click(); } }, 100); }
-    else log('Неизвестная команда. Напиши help.');
-  });
-}
-
-/* ==== ХАРАКТЕРИСТИКИ ПК ==== */
+/* ============================================================
+   ХАРАКТЕРИСТИКИ ПК
+   ============================================================ */
 function renderSpecs(win){
   const list=win.querySelector('#specsList');
   const ua=navigator.userAgent;
   const os=/Windows NT 10/.test(ua)?'Windows 10/11':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':'Неизвестно';
   const browser=/Edg/.test(ua)?'Microsoft Edge':/Chrome/.test(ua)?'Google Chrome':/Firefox/.test(ua)?'Mozilla Firefox':/Safari/.test(ua)?'Safari':'Неизвестно';
   const cpu=navigator.hardwareConcurrency||'?';
-  const ram=navigator.deviceMemory?navigator.deviceMemory+' ГБ':'Неизвестно';
+  const ram=navigator.deviceMemory?navigator.deviceMemory+' ГБ (примерно)':'Неизвестно';
   const screen=window.screen.width+'×'+window.screen.height+' @ '+window.screen.colorDepth+' bit';
   const lang=navigator.language;
   const online=navigator.onLine?'🟢 в сети':'🔴 офлайн';
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
   const gpu=(()=>{ try{ const c=document.createElement('canvas'); const gl=c.getContext('webgl')||c.getContext('experimental-webgl'); const ext=gl.getExtension('WEBGL_debug_renderer_info'); return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Неизвестно'; }catch(e){ return 'Недоступно'; } })();
   const battery= navigator.getBattery? 'Запрос…' : 'Недоступно';
-  const platform = navigator.userAgentData?.platform || 'Недоступно';
-  list.innerHTML=`<div><b>🖥 ОС:</b> ${os}</div><div><b>🧩 Платформа:</b> ${platform}</div><div><b>🌐 Браузер:</b> ${browser}</div><div><b>🧠 Ядра CPU:</b> ${cpu}</div><div><b>💾 ОЗУ:</b> ${ram}</div><div><b>🖼 Экран:</b> ${screen}</div><div><b>🎨 GPU:</b> ${gpu}</div><div><b>🌍 Язык:</b> ${lang}</div><div><b>🕓 Часовой пояс:</b> ${tz}</div><div><b>📶 Сеть:</b> ${online}</div><div><b>🔋 Батарея:</b> <span id="batSpan">${battery}</span></div><div><b>💽 Хранилище:</b> <span id="ssdSpan">Запрос…</span></div>`;
-  if(navigator.getBattery) navigator.getBattery().then(b=>{ const s=document.getElementById('batSpan'); if(s) s.textContent=(b.level*100).toFixed(0)+'%'+(b.charging?' ⚡':''); });
-  if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e=>{ const s=document.getElementById('ssdSpan'); if(s) s.textContent=((e.quota||0)/1073741824).toFixed(1)+' ГБ'; });
+
+  list.innerHTML=`
+    <div><b>🖥 ОС:</b> ${os}</div>
+    <div><b>🌐 Браузер:</b> ${browser}</div>
+    <div><b>🧠 Ядра CPU:</b> ${cpu}</div>
+    <div><b>💾 ОЗУ:</b> ${ram}</div>
+    <div><b>🖼 Экран:</b> ${screen}</div>
+    <div><b>🎨 GPU:</b> ${gpu}</div>
+    <div><b>🌍 Язык:</b> ${lang}</div>
+    <div><b>🕓 Часовой пояс:</b> ${tz}</div>
+    <div><b>📶 Сеть:</b> ${online}</div>
+    <div><b>🔋 Батарея:</b> <span id="batSpan">${battery}</span></div>
+    <div style="margin-top:8px;font-size:11px;color:#8b7355">Данные взяты из браузерных API. Полные характеристики (модель CPU, материнская плата, диск) доступны только в нативной ОС (Linux / Windows).</div>
+  `;
+  if(navigator.getBattery){ navigator.getBattery().then(b=>{ const s=document.getElementById('batSpan'); if(s) s.textContent=(b.level*100).toFixed(0)+'%'+(b.charging?' ⚡ заряжается':''); }); }
 }
 
-/* ==== CRYSTALDISK ==== */
-function renderCrystal(win){ crystalRefresh(); }
-window.crystalRefresh = function(){
-  const w = document.getElementById('win-crystal'); if(!w) return;
-  const info = w.querySelector('#crystalInfo');
-  if(navigator.storage && navigator.storage.estimate){
-    navigator.storage.estimate().then(e=>{
-      const quota=((e.quota||0)/1073741824).toFixed(2), usage=((e.usage||0)/1073741824).toFixed(2), pct=e.quota?((e.usage/e.quota)*100).toFixed(2):0;
-      info.innerHTML=`<div>Использовано: ${usage} ГБ</div><div>Доступно: ${quota} ГБ</div><div>Заполнено: ${pct}%</div><div>Тип: браузерное хранилище</div><div style="margin-top:8px;color:#8b7355;font-size:11px">Браузер не имеет доступа к названию SSD. Для этого нужна нативная программа — CrystalDiskInfo.</div>`;
-    });
-  } else info.innerHTML='Storage API недоступен.';
-};
-
-/* ==== OCCT ==== */
-let occtTimer = null, occtStartTime = 0, occtRunning = false, occtCores = [];
-function renderOCCT(win){
-  const coresEl = win.querySelector('#occtCores');
-  const numCores = navigator.hardwareConcurrency || 4;
-  coresEl.innerHTML = ''; occtCores = [];
-  for(let i=0;i<numCores;i++){
-    const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:8px';
-    row.innerHTML=`<span style="width:60px;font-size:11px">Ядро ${i+1}</span><div style="flex:1;height:10px;background:#e8dcc0;border-radius:5px;overflow:hidden"><div class="coreBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff7ad9,#c02a9a);transition:width .2s"></div></div>`;
-    coresEl.appendChild(row); occtCores.push(row.querySelector('.coreBar'));
-  }
+/* ============================================================
+   ДИАГНОСТИКА / ПОЧИНКА
+   ============================================================ */
+function renderFix(win){
+  win._fixStatus = win.querySelector('#fixStatus');
+  win._fixStatus.innerHTML = 'Нажми «Проверить».';
 }
-window.occtStart = function(){
-  if(occtRunning) return;
-  occtRunning=true; occtStartTime=Date.now();
-  const w=document.getElementById('win-occt'); if(!w) return;
-  const loadEl=w.querySelector('#occtLoad'), timeEl=w.querySelector('#occtTime'), tempEl=w.querySelector('#occtTemp'), resEl=w.querySelector('#occtResult');
-  resEl.textContent='Результат: тест идёт…'; let temp=40;
-  occtTimer=setInterval(()=>{
-    const load=70+Math.random()*30; temp=Math.min(85, temp+1.2);
-    loadEl.textContent='Нагрузка: '+load.toFixed(0)+'%';
-    tempEl.textContent='Температура: '+temp.toFixed(0)+'°C';
-    const t=((Date.now()-occtStartTime)/1000).toFixed(1);
-    timeEl.textContent='Время: '+t+' с';
-    occtCores.forEach(bar=>bar.style.width=(60+Math.random()*40)+'%');
-    if(t>=10){ clearInterval(occtTimer); occtRunning=false; loadEl.textContent='Нагрузка: 0%'; tempEl.textContent='Температура: 40°C'; occtCores.forEach(b=>b.style.width='0%'); resEl.textContent='Результат: ✅ 10 сек стабильно'; }
-  },200);
-};
-window.occtStop=function(){ if(occtTimer) clearInterval(occtTimer); occtRunning=false; const w=document.getElementById('win-occt'); if(w){ w.querySelector('#occtLoad').textContent='Нагрузка: 0%'; w.querySelector('#occtTemp').textContent='Температура: 40°C'; w.querySelector('#occtResult').textContent='Результат: остановлен'; } occtCores.forEach(b=>b.style.width='0%'); };
-
-/* ==== FURMARK ==== */
-let furCanvas, furCtx, furAnim=null, furRunning=false, furTemp=40, furFPS=0, furAvg=0, furMin=999, furMax=0, furFrameCount=0, furLastTime=0, furSamples=[], furMeasureTimer=null;
-function renderFur(win){ furCanvas=win.querySelector('#furCanvas'); furCtx=furCanvas.getContext('2d'); furRunning=false; furTemp=40; furFPS=0; furAvg=0; furMin=999; furMax=0; furSamples=[]; furStop(); drawFurIdle(); }
-function drawFurIdle(){ if(!furCtx)return; furCtx.fillStyle='#000'; furCtx.fillRect(0,0,furCanvas.width,furCanvas.height); furCtx.fillStyle='#666'; furCtx.font='16px Segoe UI'; furCtx.textAlign='center'; furCtx.fillText('Нажми «Старт теста»', furCanvas.width/2, furCanvas.height/2); }
-window.furStart=function(){
-  if(furRunning) return; furRunning=true; furFrameCount=0; furLastTime=performance.now(); furTemp=40; furSamples=[]; furMin=999; furMax=0; furAvg=0;
-  const fpsEl=document.getElementById('furFPS'), avgEl=document.getElementById('furAvg'), minEl=document.getElementById('furMin'), maxEl=document.getElementById('furMax'), tempEl=document.getElementById('furTemp'), loadEl=document.getElementById('furLoad');
-  function animate(now){
-    if(!furRunning) return; furFrameCount++;
-    const elapsed=now-furLastTime;
-    if(elapsed>=1000){ furFPS=Math.round(furFrameCount*1000/elapsed); furSamples.push(furFPS); if(furSamples.length>60) furSamples.shift(); furAvg=Math.round(furSamples.reduce((a,b)=>a+b,0)/furSamples.length); furMin=Math.min(furMin,furFPS); furMax=Math.max(furMax,furFPS); if(fpsEl)fpsEl.textContent=furFPS; if(avgEl)avgEl.textContent=furAvg; if(minEl)minEl.textContent=furMin===999?0:furMin; if(maxEl)maxEl.textContent=furMax; furTemp=Math.min(88,furTemp+0.9); if(tempEl)tempEl.textContent=furTemp.toFixed(0)+'°C'; if(loadEl)loadEl.textContent=Math.min(100,Math.round(60+furFPS/2))+'%'; furFrameCount=0; furLastTime=now; }
-    drawFurFrame(now); furAnim=requestAnimationFrame(animate);
-  }
-  furAnim=requestAnimationFrame(animate);
-};
-window.furStop=function(){ furRunning=false; if(furAnim) cancelAnimationFrame(furAnim); furAnim=null; if(furMeasureTimer) clearTimeout(furMeasureTimer); };
-window.furMeasure=function(){ furStop(); furRunning=true; furFrameCount=0; furLastTime=performance.now(); furSamples=[]; furMin=999; furMax=0; furAvg=0;
-  const fpsEl=document.getElementById('furFPS'), avgEl=document.getElementById('furAvg'), minEl=document.getElementById('furMin'), maxEl=document.getElementById('furMax'), tempEl=document.getElementById('furTemp'), loadEl=document.getElementById('furLoad');
-  function animate(now){
-    if(!furRunning) return; furFrameCount++;
-    const elapsed=now-furLastTime;
-    if(elapsed>=1000){ furFPS=Math.round(furFrameCount*1000/elapsed); furSamples.push(furFPS); furAvg=Math.round(furSamples.reduce((a,b)=>a+b,0)/furSamples.length); furMin=Math.min(furMin,furFPS); furMax=Math.max(furMax,furFPS); if(fpsEl)fpsEl.textContent=furFPS; if(avgEl)avgEl.textContent=furAvg; if(minEl)minEl.textContent=furMin===999?0:furMin; if(maxEl)maxEl.textContent=furMax; furTemp=Math.min(88,furTemp+0.9); if(tempEl)tempEl.textContent=furTemp.toFixed(0)+'°C'; if(loadEl)loadEl.textContent=Math.min(100,Math.round(60+furFPS/2))+'%'; furFrameCount=0; furLastTime=now; }
-    drawFurFrame(now); furAnim=requestAnimationFrame(animate);
-  }
-  furAnim=requestAnimationFrame(animate); furMeasureTimer=setTimeout(()=>{ furStop(); furTemp=40; },5000);
-};
-function drawFurFrame(now){
-  const W=furCanvas.width, H=furCanvas.height; furCtx.fillStyle='#000'; furCtx.fillRect(0,0,W,H);
-  const t=now/1000, cx=W/2, cy=H/2, radius=90+Math.sin(t*2)*10;
-  for(let i=0;i<60;i++){ const angle=(i/60)*Math.PI*2+t, r=radius+Math.sin(angle*8+t*4)*15, x=cx+Math.cos(angle)*r, y=cy+Math.sin(angle)*r*0.7, hue=(i*6+t*50)%360; furCtx.beginPath(); furCtx.arc(x,y,4,0,Math.PI*2); furCtx.fillStyle=`hsl(${hue},100%,60%)`; furCtx.fill(); }
-  furCtx.beginPath(); furCtx.arc(cx,cy,50,0,Math.PI*2); furCtx.strokeStyle='#ff7ad9'; furCtx.lineWidth=4; furCtx.stroke(); furCtx.fillStyle='rgba(255,122,217,.15)'; furCtx.fill();
-  furCtx.fillStyle='#fff'; furCtx.font='bold 16px Segoe UI'; furCtx.textAlign='center'; furCtx.fillText('FPS: '+furFPS, W/2, 30);
-}
-
-/* ==== AIDA64 ==== */
-function renderAIDA(win){ aidaRefresh(); }
-window.aidaRefresh=function(){
-  const w=document.getElementById('win-aida'); if(!w)return;
-  const info=w.querySelector('#aidaInfo'), ua=navigator.userAgent;
-  const os=/Windows NT 10/.test(ua)?'Windows 10/11':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'Неизвестно';
-  const browser=/Edg/.test(ua)?'Edge':/Chrome/.test(ua)?'Chrome':/Firefox/.test(ua)?'Firefox':'Неизвестно';
-  const gpu=(()=>{ try{ const c=document.createElement('canvas'); const gl=c.getContext('webgl'); const ext=gl.getExtension('WEBGL_debug_renderer_info'); return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Неизвестно'; }catch(e){ return 'Недоступно'; } })();
-  info.innerHTML=`<div><b>🖥 ОС:</b> ${os}</div><div><b>🌐 Браузер:</b> ${browser}</div><div><b>🧠 CPU:</b> ${navigator.hardwareConcurrency||'?'} ядер</div><div><b>💾 ОЗУ:</b> ${navigator.deviceMemory?navigator.deviceMemory+' ГБ':'Неизвестно'}</div><div><b>🖼 Экран:</b> ${window.screen.width}×${window.screen.height}</div><div><b>🎨 GPU:</b> ${gpu}</div>`;
-  if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e=>{ info.innerHTML+=`<div><b>💽 Квота:</b> ${((e.quota||0)/1073741824).toFixed(1)} ГБ</div>`; });
+window.runDiagnostic = function(){
+  const w = document.getElementById('win-fix'); if(!w) return;
+  const s = w.querySelector('#fixStatus');
+  const issues = [];
+  const apps = Object.keys(APPS);
+  const winCount = document.querySelectorAll('.window').length;
+  const filesCount = Object.keys(files).length;
+  const memCount = JSON.parse(localStorage.getItem('ruby_memory')||'[]').length;
+  const hasProxy = typeof MY_PROXY === 'string' && MY_PROXY.startsWith('http');
+  const hasLocal = (()=>{ try{ localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return true; }catch(e){ return false; } })();
+  if(!hasProxy) issues.push('Прокси не настроен');
+  if(!hasLocal) issues.push('localStorage недоступен');
+  if(winCount === 0) issues.push('Нет открытых окон');
+  const html = `
+    <div>Приложений: ${apps.length}</div>
+    <div>Открытых окон: ${winCount}</div>
+    <div>Файлов: ${filesCount}</div>
+    <div>Память Руби: ${memCount} сообщений</div>
+    <div>Прокси: ${hasProxy ? '✅' : '❌'}</div>
+    <div>localStorage: ${hasLocal ? '✅' : '❌'}</div>
+    <div style="margin-top:6px;color:${issues.length?'#8b3a3a':'#2a6a2a'}"><b>${issues.length ? 'Проблемы: '+issues.join(', ') : 'Всё в порядке ✅'}</b></div>
+  `;
+  s.innerHTML = html;
 };
 
-/* ==== СВОИ ПРИЛОЖЕНИЯ ==== */
-let customApps = JSON.parse(localStorage.getItem('ruby_custom_apps')||'{}');
-function renderCustom(win){
-  const list=win.querySelector('#customList');
-  function draw(){
-    const names=Object.keys(customApps);
-    if(!names.length){ list.innerHTML='<p style="color:#8b7355">Своих приложений нет. Добавь первое!</p>'; return; }
-    list.innerHTML=names.map(n=>`<div style="display:flex;gap:6px;padding:6px;border-bottom:1px dashed var(--chat-border);align-items:center"><span style="font-size:20px">${customApps[n].icon||'🧩'}</span><span style="flex:1">${n}</span><button class="btn" onclick="openCustomApp('${n}')">Открыть</button><button class="btn" onclick="deleteCustomApp('${n}')">✖</button></div>`).join('');
-  }
-  win._drawCustom=draw; draw();
-}
-window.addCustomApp=function(){
-  const w=document.getElementById('win-custom'); if(!w)return;
-  const name=w.querySelector('#newAppName').value.trim(), icon=w.querySelector('#newAppIcon').value.trim()||'🧩', code=w.querySelector('#newAppCode').value;
-  if(!name){ alert('Введи название'); return; }
-  customApps[name]={icon,code}; localStorage.setItem('ruby_custom_apps', JSON.stringify(customApps));
-  w.querySelector('#newAppName').value=''; w.querySelector('#newAppIcon').value=''; w.querySelector('#newAppCode').value='';
-  if(w._drawCustom) w._drawCustom(); addCustomDockButton(name,icon); showToast('Приложение добавлено');
+window.recoverWindows = function(){
+  document.querySelectorAll('.window').forEach(w=>{
+    const a=APPS[w.dataset.app];
+    if(!a) return;
+    w.style.display='flex';
+    w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px';
+    w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px';
+    w.style.width=a.w+'px';
+    w.style.height=a.h+'px';
+  });
+  alert('Все окна возвращены на экран.');
 };
-function addCustomDockButton(name, icon){
-  if(document.querySelector(`.dock-btn[data-custom="${name}"]`)) return;
-  const bar=document.getElementById('taskbar'), btn=document.createElement('button');
-  btn.className='dock-btn'; btn.dataset.custom=name; btn.title=name; btn.textContent=icon;
-  btn.onclick=()=>openCustomApp(name); bar.insertBefore(btn, document.getElementById('clock'));
-}
-window.openCustomApp=function(name){
-  const app=customApps[name]; if(!app)return;
-  const id='win-custom-'+name.replace(/\s+/g,'_'), ex=document.getElementById(id);
-  if(ex){ ex.style.zIndex=++zIndex; return; }
-  const win=document.createElement('div'); win.className='window open'; win.id=id; win.dataset.app='custom:'+name;
-  win.style.width='520px'; win.style.height='420px'; win.style.left=Math.max(10,(innerWidth-520)/2)+'px'; win.style.top=Math.max(10,(innerHeight-64-420)/2)+'px'; win.style.zIndex=++zIndex;
-  win.innerHTML=`<div class="titlebar"><span>${app.icon||'🧩'} ${name}</span><div class="win-btns"><button onclick="this.closest('.window').remove()">✖</button></div></div><div class="content">${app.code||''}</div>`;
-  desktop.appendChild(win); win.onmousedown=()=>{win.style.zIndex=++zIndex;}; makeDraggable(win);
-};
-window.deleteCustomApp=function(name){
-  delete customApps[name]; localStorage.setItem('ruby_custom_apps', JSON.stringify(customApps));
-  const btn=document.querySelector(`.dock-btn[data-custom="${name}"]`); if(btn) btn.remove();
-  const w=document.getElementById('win-custom'); if(w && w._drawCustom) w._drawCustom();
-};
-Object.keys(customApps).forEach(name=>addCustomDockButton(name, customApps[name].icon||'🧩'));
 
-/* ==== ДИАГНОСТИКА ==== */
-function renderFix(win){ win._fixStatus=win.querySelector('#fixStatus'); win._fixStatus.innerHTML='Нажми «Проверить».'; }
-window.runDiagnostic=function(){
-  const w=document.getElementById('win-fix'); if(!w)return;
-  const s=w.querySelector('#fixStatus'), issues=[];
-  const apps=Object.keys(APPS), winCount=document.querySelectorAll('.window').length, filesCount=Object.keys(files).length, memCount=JSON.parse(localStorage.getItem('ruby_memory')||'[]').length;
-  const hasProxy=typeof MY_PROXY==='string'&&MY_PROXY.startsWith('http');
-  const hasLocal=(()=>{ try{ localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return true; }catch(e){ return false; } })();
-  if(!hasProxy) issues.push('Прокси не настроен'); if(!hasLocal) issues.push('localStorage недоступен'); if(winCount===0) issues.push('Нет окон');
-  s.innerHTML=`<div>Приложений: ${apps.length}</div><div>Открытых окон: ${winCount}</div><div>Файлов: ${filesCount}</div><div>Память Руби: ${memCount} сообщений</div><div>Прокси: ${hasProxy?'✅':'❌'}</div><div>localStorage: ${hasLocal?'✅':'❌'}</div><div style="margin-top:6px;color:${issues.length?'#8b3a3a':'#2a6a2a'}"><b>${issues.length?'Проблемы: '+issues.join(', '):'Всё в порядке ✅'}</b></div>`;
+window.closeAllWindows = function(){
+  document.querySelectorAll('.window').forEach(w=>w.remove());
+  document.querySelectorAll('.dock-btn').forEach(b=>b.classList.remove('active'));
 };
-window.recoverWindows=function(){ document.querySelectorAll('.window').forEach(w=>{ const a=APPS[w.dataset.app]; if(!a)return; w.style.display='flex'; w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px'; w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px'; w.style.width=a.w+'px'; w.style.height=a.h+'px'; }); showToast('Все окна возвращены'); };
-window.closeAllWindows=function(){ document.querySelectorAll('.window').forEach(w=>w.remove()); document.querySelectorAll('.dock-btn').forEach(b=>b.classList.remove('active')); showToast('Все окна закрыты'); };
-window.resetStorage=function(){ if(!confirm('Сбросить все данные?')) return; localStorage.removeItem('ruby_v1_state'); localStorage.removeItem('ruby_memory'); location.reload(); };
 
-/* ==== ЗАПУСК ==== */
-document.querySelectorAll('.dock-btn').forEach(b=>{ if(b.dataset.app) b.onclick=()=>openApp(b.dataset.app); });
+window.resetStorage = function(){
+  if(!confirm('Сбросить все файлы, память Руби и настройки?')) return;
+  localStorage.removeItem('ruby_v1_state');
+  localStorage.removeItem('ruby_memory');
+  location.reload();
+};
+
+/* ============================================================
+   ЗАПУСК
+   ============================================================ */
+document.querySelectorAll('.dock-btn').forEach(b=>b.onclick=()=>openApp(b.dataset.app));
+
 function tick(){ const d=new Date(); document.getElementById('clock').innerHTML=`<div>${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div><small>${d.toLocaleDateString('ru-RU')}</small>`; }
 setInterval(tick,1000); tick();
-document.getElementById('clock').onclick = ()=>{ showToast(new Date().toLocaleString('ru-RU')); };
-
-/* ==== Обои ==== */
-if(localStorage.getItem('ruby_wallpaper')){
-  document.getElementById('wallpaper').style.backgroundImage = `url(${localStorage.getItem('ruby_wallpaper')})`;
-}
-document.addEventListener('dblclick', e=>{
-  if(e.target.id==='wallpaper' || e.target.id==='desktop'){
-    const input = document.createElement('input');
-    input.type = 'file'; input.accept = 'image/*';
-    input.onchange = ()=>{
-      const f = input.files[0]; if(!f) return;
-      const r = new FileReader(); r.onload = ()=>{ localStorage.setItem('ruby_wallpaper', r.result); document.getElementById('wallpaper').style.backgroundImage = `url(${r.result})`; showToast('Обои изменены'); };
-      r.readAsDataURL(f);
-    };
-    input.click();
-  }
-});
 </script>
 </body>
 </html>
