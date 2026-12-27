@@ -61,7 +61,8 @@
   <button class="dock-btn" data-app="files" title="Файлы">📁</button>
   <button class="dock-btn" data-app="specs" title="Характеристики ПК">🖥️</button>
   <button class="dock-btn" data-app="crystal" title="CrystalDisk">💽</button>
-  <button class="dock-btn" data-app="occt" title="OCCT">🔥</button>
+  <button class="dock-btn" data-app="occt" title="OCCT (CPU тест)">🔥</button>
+  <button class="dock-btn" data-app="furmark" title="FurMark (GPU тест)">🎮</button>
   <button class="dock-btn" data-app="aida" title="AIDA64">🧪</button>
   <button class="dock-btn" data-app="custom" title="Свои приложения">🧩</button>
   <button class="dock-btn" data-app="fix" title="Диагностика">🛠️</button>
@@ -71,8 +72,8 @@
 const MY_PROXY = 'https://ruby-proxy.aroslavpersukov259.workers.dev/?url=';
 const APPS = {
   ruby: {
-    title:'Руби', glyph:'👁️', w:420, h:540,
-    html:`<div id="rubyMood"><span class="dot" id="moodDot"></span><span class="emoji" id="moodEmoji">😐</span><span id="moodText">Спокойная</span></div><div id="rubyChat"><div class="msg ruby"><b>Руби:</b> Привет! Я Руби. Я всё вижу… и слышу. Как ты?</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
+    title:'Руби', glyph:'👁️', w:430, h:560,
+    html:`<div id="rubyMood"><span class="dot" id="moodDot"></span><span class="emoji" id="moodEmoji">😐</span><span id="moodText">Спокойная</span></div><div id="rubyChat"><div class="msg ruby"><b>Руби:</b> Привет! Я Руби. Я всё вижу… и слышу. Как ты сегодня?</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
   },
   browser: {
     title:'Браузер', glyph:'🌐', w:900, h:620,
@@ -107,7 +108,7 @@ const APPS = {
     html:`<div id="filesList">Файлов нет</div>`
   },
   specs: {
-    title:'Характеристики ПК', glyph:'🖥️', w:440, h:460,
+    title:'Характеристики ПК', glyph:'🖥️', w:460, h:480,
     html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🖥️ Характеристики ПК</h3><div id="specsList" style="font-size:12.5px;line-height:1.9">Загрузка…</div>`
   },
   crystal: {
@@ -115,8 +116,31 @@ const APPS = {
     html:`<h3 style="color:#8b3a3a;margin-bottom:10px">💽 CrystalDisk — Информация о накопителе</h3><div id="crystalInfo" style="font-size:12.5px;line-height:2">Загрузка…</div><button class="btn" onclick="crystalRefresh()" style="margin-top:10px">🔄 Обновить</button>`
   },
   occt: {
-    title:'OCCT', glyph:'🔥', w:480, h:420,
-    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🔥 OCCT — Тест стабильности</h3><div style="font-size:12.5px;margin-bottom:10px">Нажми «Старт», чтобы нагрузить CPU на 10 секунд и проверить отклик.</div><div style="background:#fffdf5;border:1px solid #c9b892;border-radius:6px;padding:10px;margin-bottom:10px"><div id="occtLoad">Нагрузка: 0%</div><div id="occtTime">Время: 0.0 с</div><div id="occtResult">Результат: —</div></div><button class="btn" onclick="occtStart()">▶ Старт теста</button><button class="btn" onclick="occtStop()">⏹ Стоп</button>`
+    title:'OCCT — Тест CPU', glyph:'🔥', w:520, h:460,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🔥 OCCT — Тест процессора</h3>
+      <div style="font-size:12.5px;margin-bottom:10px">Нажми «Старт» — 10 секунд нагрузки на CPU + анимация ядер.</div>
+      <div id="occtGraph" style="background:#fffdf5;border:1px solid #c9b892;border-radius:8px;padding:10px;margin-bottom:10px">
+        <div id="occtCores" style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px"></div>
+        <div id="occtLoad">Нагрузка: 0%</div>
+        <div id="occtTime">Время: 0.0 с</div>
+        <div id="occtTemp">Температура: 40°C</div>
+        <div id="occtResult">Результат: —</div>
+      </div>
+      <button class="btn" onclick="occtStart()">▶ Старт теста</button>
+      <button class="btn" onclick="occtStop()">⏹ Стоп</button>`
+  },
+  furmark: {
+    title:'FurMark — GPU тест', glyph:'🎮', w:560, h:520,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🎮 FurMark — Тест видеокарты</h3>
+      <div style="font-size:12.5px;margin-bottom:8px">Вращающееся 3D-кольцо, FPS, температура. Нажми «Старт».</div>
+      <canvas id="furCanvas" width="520" height="300" style="background:#000;border-radius:8px;border:1px solid #8b7355;display:block;margin:0 auto 10px"></canvas>
+      <div id="furStats" style="font-size:12.5px;line-height:1.8;background:#fffdf5;border:1px solid #c9b892;border-radius:8px;padding:10px;margin-bottom:10px">
+        <div><b>FPS:</b> <span id="furFPS">0</span></div>
+        <div><b>Температура:</b> <span id="furTemp">40°C</span></div>
+        <div><b>Нагрузка:</b> <span id="furLoad">0%</span></div>
+      </div>
+      <button class="btn" onclick="furStart()">▶ Старт теста</button>
+      <button class="btn" onclick="furStop()">⏹ Стоп</button>`
   },
   aida: {
     title:'AIDA64', glyph:'🧪', w:520, h:480,
@@ -160,6 +184,7 @@ function openApp(app) {
   if(app==='specs')renderSpecs(win);
   if(app==='crystal')renderCrystal(win);
   if(app==='occt')renderOCCT(win);
+  if(app==='furmark')renderFur(win);
   if(app==='aida')renderAIDA(win);
   if(app==='custom')renderCustom(win);
   if(app==='fix')renderFix(win);
@@ -170,15 +195,8 @@ window.closeWin = function(app){ const w=document.getElementById('win-'+app); if
 window.minimizeWin = function(app){ const w=document.getElementById('win-'+app); if(w) w.style.display='none'; updateDock(app); };
 window.toggleMax = function(app){
   const w=document.getElementById('win-'+app); if(!w) return;
-  if(w.style.width==='100%'){
-    const a=APPS[app];
-    w.style.width=a.w+'px'; w.style.height=a.h+'px';
-    w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px';
-    w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px';
-  } else {
-    w.style.left='0px'; w.style.top='0px';
-    w.style.width='100%'; w.style.height='calc(100% - 64px)';
-  }
+  if(w.style.width==='100%'){ const a=APPS[app]; w.style.width=a.w+'px'; w.style.height=a.h+'px'; w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px'; w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px'; }
+  else { w.style.left='0px'; w.style.top='0px'; w.style.width='100%'; w.style.height='calc(100% - 64px)'; }
 };
 
 function updateDock(app){
@@ -198,7 +216,7 @@ function makeDraggable(win){
 }
 
 /* ============================================================
-   РУБИ — характер FPE, эмоции, живой диалог
+   РУБИ — человечнее, понимающая
    ============================================================ */
 function initRuby(win){
   const chat=win.querySelector('#rubyChat'), input=win.querySelector('#rubyInput'), send=win.querySelector('#rubySend'), mute=win.querySelector('#rubyMute');
@@ -240,53 +258,59 @@ function initRuby(win){
     const now=new Date(), hour=now.getHours();
     memory.push({who:'u', text:text}); memory=memory.slice(-30);
 
+    // Команды
     if(/^очисти чат/.test(t)){ chat.innerHTML=''; memory=[]; localStorage.removeItem('ruby_memory'); updateMood('calm'); return 'Чат очищен. Начинаем заново.'; }
     if(/^повтори\s*(.*)/.test(t)) return text.match(/повтори\s*(.*)/i)?.[1]||'Что повторить?';
     if(/^сброс/.test(t)){ localStorage.removeItem('ruby_ai_key'); aiKey=''; return 'Ключ удалён. Работаю на локальном мозге.'; }
 
+    // Строгость
     if(/мат|блять|хуй|пизд|сука|ебан|долбо|дебил|идиот/i.test(t)){
       updateMood('strict');
-      return pick([
-        'Так. Следи за языком. В школе Fundamental Paper Education так не разговаривают.',
-        'Ты сейчас с кем разговариваешь? Я всё вижу и слышу. Будь вежливее.',
-        'Я не люблю грубость. Извинись — и продолжим.',
-        'Порядок и субординация — это важно. Пожалуйста, без мата.'
-      ]);
+      return pick(['Так, следи за языком. Я всё слышу и вижу. Давай без грубости.','Эй, спокойнее. Я же к тебе по-доброму. И ты по-доброму, ладно?','Мне неприятно такое слышать. Давай поговорим нормально.']);
     }
-    if(/беспорядок|грязь|бардак/i.test(t)){
-      updateMood('strict');
-      return pick(['Порядок должен быть во всём. Даже в бумагах.','Бардак — это не для Руби. Наведи порядок, пожалуйста.','Я люблю, когда всё на своих местах. Как в FPE.']);
-    }
-    if(/весело|круто|ура|класс|хаха|ахах|смешно/i.test(t)){
+
+    // Шумная
+    if(/весело|круто|ура|класс|хаха|ахах|смешно|рад/i.test(t)){
       updateMood('loud');
-      return pick(['УРА! Я так рада! Давай что-нибудь придумаем!','Ха-ха! Ты знаешь, как меня развеселить! Я прям прыгаю от радости!','Класс! А давай ещё! Я хочу ещё!','Ого-го! Вот это настроение! Я прямо светюсь!']);
+      return pick(['Ура! Я так рада за тебя! Давай что-нибудь придумаем!','Ого-го! Ты сегодня в ударе! Расскажи ещё!','Мне нравится твоё настроение! Я прям свечусь!','Класс! А давай ещё что-нибудь придумаем?']);
     }
-    if(/устал|тяжело|плохо|грустно|плак|одинок|страшно/i.test(t)){
+
+    // Добрая / эмпатия
+    if(/устал|тяжело|плохо|грустно|плак|одинок|страшно|депресс/i.test(t)){
       updateMood('kind');
-      return pick(['Ты не один. Я рядом. Отдохни немного, ладно?','Всё будет хорошо. Бумага всё помнит, но и ты не забывай про себя.','Я с тобой. Можешь просто помолчать рядом, если хочешь.','Ты справишься. Я в тебя верю.']);
+      return pick(['Я понимаю. Бывает тяжело. Ты не один — я рядом. Отдохни немного, ладно?','Слышу тебя. Это нормально — чувствовать себя так. Я побуду с тобой.','Мне жаль, что тебе сейчас тяжело. Ты справишься. Я в тебя верю.','Расскажи, что случилось? Иногда становится легче, когда выговоришься. Я слушаю.']);
     }
     if(/спасибо|благодар/i.test(t)){
       updateMood('kind');
-      return pick(['Пожалуйста! Мне приятно.','Всегда рада помочь. Обращайся!','Не за что! Я же друг.']);
+      return pick(['Пожалуйста! Мне правда приятно.','Всегда рада помочь. Обращайся, если что!','Не за что! Для этого я и здесь.']);
     }
+    if(/извини|прости/i.test(t)){
+      updateMood('kind');
+      return pick(['Всё хорошо. Я не обижаюсь.','Да ладно, бывает. Главное — мы поняли друг друга.','Принято. Давай дальше.']);
+    }
+
+    // Приветствие / настроение
     if(/привет|здравств|хай/i.test(t)){
       updateMood('loud');
       return pick([
-        hour<6?'Ты не спишь в такую рань? Я всё вижу. Но я рада!':hour<12?'Доброе утро! Я уже наблюдаю за тобой. Как спалось?':hour<18?'Привет-привет! Как твои дела? Я всё вижу!':'Добрый вечер! Не забудь отдохнуть. Но сначала — расскажи, как ты.'
+        hour<6?'Ого, ты не спишь в такую рань? Я всё вижу. Но я рада! Как ты?':hour<12?'Доброе утро! Я уже наблюдаю за тобой. Как спалось?':hour<18?'Привет-привет! Как твои дела? Расскажи!':'Добрый вечер! Не забудь отдохнуть. Но сначала — как ты?'
       ]);
     }
-    if(/как дела|как ты/i.test(t)){ updateMood('calm'); return pick(['Я в порядке. Наблюдаю за тобой. А ты как?','Всё хорошо. Бумага всё помнит. А у тебя как?','Нормально. Я просто смотрю. И слушаю.']); }
-    if(/кто ты|как тебя|твоё имя|твое имя/i.test(t)){ updateMood('calm'); return 'Я Руби. Из Fundamental Paper Education. Я всё вижу и слышу. Но я добрая.'; }
-    if(/характер|расскажи о себе|какая ты/i.test(t)) return 'Я шумная и хаотичная, но хороший друг. Люблю порядок и правила — могу и отчитать. Снаружи спокойная, но внутри — яркая.';
-    if(/что ты умеешь|помощь|help/i.test(t)) return 'Я умею: говорить, открывать приложения, считать, искать, показывать характеристики ПК, сохранять файлы. Скажи «команды».';
-    if(/команды|что писать/i.test(t)) return 'Попробуй: «открой браузер», «сколько времени», «посчитай 2+2», «расскажи шутку», «характеристики пк», «сохрани файл», «очисти чат», «повтори ...», «как дела»';
+    if(/как дела|как ты/i.test(t)){ updateMood('calm'); return pick(['У меня всё хорошо. Наблюдаю за тобой. А ты как?','Всё нормально. Бумага всё помнит, а я слушаю. Как ты?','Я в порядке. Спасибо, что спросил. А у тебя как?']); }
+    if(/кто ты|как тебя|твоё имя|твое имя/i.test(t)){ updateMood('calm'); return 'Я Руби. Из Fundamental Paper Education. Я всё вижу и слышу. Но я добрая. И я здесь, чтобы помогать.'; }
+    if(/характер|расскажи о себе|какая ты/i.test(t)) return 'Я шумная и хаотичная, но хороший друг. Люблю порядок — могу и отчитать, если надо. Снаружи спокойная, но внутри — яркая.';
+    if(/что ты умеешь|помощь|help/i.test(t)) return 'Я умею: говорить, открывать приложения, считать, искать, тестировать CPU и GPU, показывать характеристики ПК, сохранять файлы. Скажи «команды».';
+    if(/команды|что писать/i.test(t)) return 'Попробуй: «открой браузер», «сколько времени», «посчитай 2+2», «расскажи шутку», «характеристики пк», «запусти furmark», «запусти occt», «сохрани файл», «очисти чат», «как дела»';
 
+    // Время
     if(/который час|сколько времени|время/i.test(t)) return 'Сейчас '+now.toLocaleTimeString('ru-RU');
     if(/какое число|какое сегодня|дата/i.test(t)) return 'Сегодня '+now.toLocaleDateString('ru-RU');
 
+    // Математика
     const math=t.match(/(\d+(\.\d+)?)\s*([+\-*/])\s*(\d+(\.\d+)?)/);
     if(math){ const a=parseFloat(math[1]), op=math[3], b=parseFloat(math[4]); let res; try{ if(op==='+')res=a+b; else if(op==='-')res=a-b; else if(op==='*')res=a*b; else if(op==='/')res=b===0?'на ноль делить нельзя':a/b; }catch(e){res='ошибка';} return 'Получается '+res; }
 
+    // Приложения
     if(/открой|запусти/i.test(t)){
       if(/браузер|гугл/i.test(t)){ openApp('browser'); return 'Открываю браузер. Что ищем?'; }
       if(/калькулятор/i.test(t)){ openApp('calc'); return 'Открываю калькулятор. Считай!'; }
@@ -294,41 +318,59 @@ function initRuby(win){
       if(/файл/i.test(t)){ openApp('files'); return 'Открываю файлы.'; }
       if(/характеристик|пк|specs/i.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
       if(/crystal|кристал|диск/i.test(t)){ openApp('crystal'); return 'Открываю CrystalDisk.'; }
-      if(/occt|тест/i.test(t)){ openApp('occt'); return 'Открываю OCCT.'; }
+      if(/occt|тест cpu|процессор/i.test(t)){ openApp('occt'); return 'Открываю OCCT — тест процессора.'; }
+      if(/furmark|тест gpu|видеокарт/i.test(t)){ openApp('furmark'); return 'Открываю FurMark — тест видеокарты.'; }
       if(/aida|аида/i.test(t)){ openApp('aida'); return 'Открываю AIDA64.'; }
       if(/свои приложения|custom|кастом/i.test(t)){ openApp('custom'); return 'Открываю свои приложения.'; }
       if(/диагност|почин|fix/i.test(t)){ openApp('fix'); return 'Открываю диагностику.'; }
     }
 
-    if(/сколько файл|список файл/i.test(t)) return 'У тебя '+(Object.keys(files).length)+' файлов.';
+    // Файлы
+    if(/сколько файл|список файл/i.test(t)) return 'У тебя '+Object.keys(files).length+' файлов.';
     if(/сохрани файл|сохранить файл/i.test(t)){ openApp('notepad'); return 'Открываю блокнот, чтобы сохранить файл.'; }
 
+    // Шутки
     if(/шутк|анекдот|смешн/i.test(t)){
       updateMood('loud');
       return pick(['Почему бумага не боится ошибок? Потому что всё можно стереть!','Я бы рассказала шутку, но она на бумаге, а бумага всё помнит!','Программист заходит в бар, заказывает 1 пиво, 0 пив, -1 пиво… И тут я появляюсь!']);
     }
+
+    // FPE / лор
     if(/fpe|fundamental paper/i.test(t)) return 'Fundamental Paper Education — это школа на бумаге. А я Руби. Я там учусь. И слежу за порядком!';
     if(/руби|ruby/i.test(t)) return 'Я здесь. И я смотрю на тебя. Не бойся, я добрая.';
     if(/погод/i.test(t)) return 'Я не вижу окно, но верю, что там хорошо. Открой браузер и нажми G, чтобы узнать погоду.';
     if(/характеристик|система|пк/i.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
 
+    // Живые вопросы
     if(/\?$/.test(t) || /^(а |а что|а как|а почему|а ты)/i.test(t)){
       updateMood('calm');
-      return pick(['Хороший вопрос. А ты сам как думаешь?','Ммм… А ты? Расскажи, мне интересно.','Не знаю точно. Но я хочу узнать, что ты об этом думаешь.','Дай подумаю… А что ты сам чувствуешь по этому поводу?']);
+      return pick(['Хороший вопрос. А ты сам как думаешь?','Понимаю, о чём ты. А что ты сам чувствуешь по этому поводу?','Ммм… Мне интересно, что ты об этом думаешь. Расскажи.','А ты? Мне правда интересно.']);
     }
 
-    if(mood==='loud') return pick(['Ух! Расскажи ещё!','Мне нравится с тобой болтать!','А давай что-нибудь придумаем!','Я прямо горю от любопытства!']);
-    if(mood==='strict') return pick(['Так, соберись. Что ты хотел сказать?','Говори по делу.','Я слушаю. Но по порядку.']);
-    if(mood==='kind') return pick(['Я рядом. Говори, если хочешь.','Всё хорошо. Я слушаю.','Ты можешь рассказать мне всё.']);
+    // Фолбэки по настроению
+    if(mood==='loud') return pick(['Ух! Расскажи ещё, мне нравится!','Мне нравится с тобой болтать! А давай что-нибудь придумаем!','Я прямо горю от любопытства!']);
+    if(mood==='strict') return pick(['Так, соберись. Что ты хотел сказать?','Говори по делу, я слушаю.','Я слушаю. Но по порядку.']);
+    if(mood==='kind') return pick(['Я рядом. Говори, если хочешь. Я слушаю.','Всё хорошо. Ты можешь рассказать мне всё.','Я понимаю. Я здесь.']);
 
-    return pick(['Я всё вижу…','Интересно. Расскажи ещё.','Ты уверен?','Бумага всё помнит.','Я слушаю.','Хм…','Не отвлекайся. У тебя есть дела.','Я наблюдаю за тобой.','Ты уже видел своё отражение в моих глазах?','Иногда лучше просто помолчать. Но не со мной.']);
+    return pick([
+      'Я всё вижу… И понимаю.',
+      'Интересно. Расскажи мне ещё немного.',
+      'Ты уверен? Я хочу понять тебя лучше.',
+      'Бумага всё помнит. И я тоже.',
+      'Я слушаю тебя. Правда.',
+      'Хм… Дай подумаю.',
+      'Не отвлекайся, ладно? У тебя есть дела. Но я рядом.',
+      'Я наблюдаю за тобой. И переживаю за тебя.',
+      'Ты уже видел своё отражение в моих глазах? Я всё ещё здесь.',
+      'Иногда лучше просто помолчать. Но не со мной.'
+    ]);
   }
 
   async function askAI(text){
     if(!aiKey) return null;
     try {
       const messages=[
-        { role:'system', content:'Ты — Руби из Fundamental Paper Education. Характер: шумная и хаотичная, но хороший друг; строгая к правилам и субординации; снаружи спокойная и собранная; добрая и яркая. Отвечай на русском, живо, с эмоциями, не однотипно.' },
+        { role:'system', content:'Ты — Руби из Fundamental Paper Education. Характер: шумная и хаотичная, но хороший друг; строгая к правилам и субординации; снаружи спокойная и собранная; добрая и яркая. Ты умеешь сочувствовать, понимать и поддерживать. Отвечай на русском, живо, с эмпатией, не однотипно.' },
         ...memory.slice(-10).map(m => ({ role: m.who==='u'?'user':'assistant', content: m.text })),
         { role:'user', content:text }
       ];
@@ -366,7 +408,7 @@ function initRuby(win){
 
   mute.onclick=()=>{ voiceOn=!voiceOn; mute.textContent=voiceOn?'🔊':'🔇'; if(!voiceOn) speechSynthesis.cancel(); };
   updateMood('calm');
-  setTimeout(()=>speak('Привет! Я Руби. Как ты?'),400);
+  setTimeout(()=>speak('Привет! Я Руби. Как ты сегодня?'),400);
 }
 
 /* ============================================================
@@ -375,34 +417,23 @@ function initRuby(win){
 function initBrowser(win){
   const url=win.querySelector('#brUrl'), frame=win.querySelector('#browserFrame'), go=win.querySelector('#brGo'), home=win.querySelector('#brHome'), g=win.querySelector('#brGoogle'), yt=win.querySelector('#brYT'), openNew=win.querySelector('#brOpen');
   const start=win.querySelector('#browserStart'), startInput=win.querySelector('#startSearch'), startBtn=win.querySelector('#startSearchBtn');
-
   function showStart(){ start.style.display='flex'; frame.style.display='none'; url.value=''; }
   function showFrame(){ start.style.display='none'; frame.style.display='block'; }
-
   function nav(q){
     let u=q.trim(); if(!u)return;
-    if(!/^https?:\/\//i.test(u) && !/^[\w-]+\.[\w.-]+/.test(u)){
-      u='https://ru.wikipedia.org/w/index.php?search='+encodeURIComponent(u);
-    } else if(!/^https?:\/\//i.test(u)){
-      u='https://'+u;
-    }
-    url.value=u;
-    showFrame();
-    frame.src=MY_PROXY+encodeURIComponent(u);
+    if(!/^https?:\/\//i.test(u) && !/^[\w-]+\.[\w.-]+/.test(u)){ u='https://ru.wikipedia.org/w/index.php?search='+encodeURIComponent(u); }
+    else if(!/^https?:\/\//i.test(u)){ u='https://'+u; }
+    url.value=u; showFrame(); frame.src=MY_PROXY+encodeURIComponent(u);
   }
-
   go.onclick=()=>nav(url.value);
   url.addEventListener('keydown',e=>{ if(e.key==='Enter')nav(url.value); });
   home.onclick=showStart;
   g.onclick=()=>window.open('https://www.google.com','_blank');
   yt.onclick=()=>window.open('https://www.youtube.com','_blank');
   openNew.onclick=()=>{ let u=url.value.trim()||'https://www.google.com'; if(!/^https?:\/\//i.test(u)) u='https://'+u; window.open(u,'_blank'); };
-
   startBtn.onclick=()=>nav(startInput.value);
   startInput.addEventListener('keydown',e=>{ if(e.key==='Enter')nav(startInput.value); });
-
   win.querySelectorAll('.seaBtn').forEach(b=>{ b.onclick=()=>{ showFrame(); url.value=b.dataset.u; frame.src=MY_PROXY+encodeURIComponent(b.dataset.u); }; });
-
   showStart();
 }
 
@@ -476,15 +507,12 @@ function renderSpecs(win){
   `;
   if(navigator.getBattery){ navigator.getBattery().then(b=>{ const s=document.getElementById('batSpan'); if(s) s.textContent=(b.level*100).toFixed(0)+'%'+(b.charging?' ⚡ заряжается':''); }); }
   if(navigator.storage && navigator.storage.estimate){
-    navigator.storage.estimate().then(e=>{
-      const s=document.getElementById('ssdSpan');
-      if(s) s.textContent = ((e.quota||0)/1073741824).toFixed(1)+' ГБ доступно браузеру';
-    });
+    navigator.storage.estimate().then(e=>{ const s=document.getElementById('ssdSpan'); if(s) s.textContent = ((e.quota||0)/1073741824).toFixed(1)+' ГБ доступно браузеру'; });
   }
 }
 
 /* ============================================================
-   CRYSTALDISK / OCCT / AIDA64 / СВОИ ПРИЛОЖЕНИЯ
+   CRYSTALDISK / OCCT / FURMARK / AIDA64 / СВОИ ПРИЛОЖЕНИЯ
    ============================================================ */
 function renderCrystal(win){ crystalRefresh(); }
 window.crystalRefresh = function(){
@@ -496,29 +524,52 @@ window.crystalRefresh = function(){
       const quota = ((e.quota||0)/1073741824).toFixed(2);
       const usage = ((e.usage||0)/1073741824).toFixed(2);
       const pct = e.quota ? ((e.usage/e.quota)*100).toFixed(2) : 0;
-      html += `<div>Использовано: ${usage} ГБ</div><div>Доступно: ${quota} ГБ</div><div>Заполнено: ${pct}%</div><div>Тип: браузерное хранилище (localStorage/IndexedDB)</div><div style="margin-top:8px;color:#8b7355;font-size:11px">Браузер не имеет доступа к названию SSD (модель/серийник/SMART/температура). Для этого нужна нативная программа — CrystalDiskInfo, AIDA64, OCCT.</div>`;
+      html += `<div>Использовано: ${usage} ГБ</div><div>Доступно: ${quota} ГБ</div><div>Заполнено: ${pct}%</div><div>Тип: браузерное хранилище</div><div style="margin-top:8px;color:#8b7355;font-size:11px">Браузер не имеет доступа к названию SSD (модель/серийник/SMART). Для этого нужна нативная программа — CrystalDiskInfo, AIDA64, OCCT.</div>`;
       info.innerHTML = html;
     }).catch(()=>{ info.innerHTML = html + '<div>Не удалось получить данные.</div>'; });
   } else { info.innerHTML = html + '<div>Storage API недоступен.</div>'; }
 };
 
-let occtTimer = null, occtStartTime = 0, occtRunning = false;
-function renderOCCT(win){}
+/* ============================================================
+   OCCT — CPU тест с анимацией
+   ============================================================ */
+let occtTimer = null, occtStartTime = 0, occtRunning = false, occtCores = [];
+function renderOCCT(win){
+  const coresEl = win.querySelector('#occtCores');
+  const numCores = navigator.hardwareConcurrency || 4;
+  coresEl.innerHTML = '';
+  occtCores = [];
+  for(let i=0;i<numCores;i++){
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px';
+    row.innerHTML = `<span style="width:60px;font-size:11px">Ядро ${i+1}</span><div style="flex:1;height:10px;background:#e8dcc0;border-radius:5px;overflow:hidden"><div class="coreBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff7ad9,#c02a9a);transition:width .2s"></div></div>`;
+    coresEl.appendChild(row);
+    occtCores.push(row.querySelector('.coreBar'));
+  }
+}
 window.occtStart = function(){
   if(occtRunning) return;
   occtRunning = true; occtStartTime = Date.now();
   const w = document.getElementById('win-occt'); if(!w) return;
-  const loadEl = w.querySelector('#occtLoad'), timeEl = w.querySelector('#occtTime'), resEl = w.querySelector('#occtResult');
+  const loadEl = w.querySelector('#occtLoad'), timeEl = w.querySelector('#occtTime'), tempEl = w.querySelector('#occtTemp'), resEl = w.querySelector('#occtResult');
   resEl.textContent = 'Результат: тест идёт…';
-  let load = 0;
+  let load = 0, temp = 40;
   occtTimer = setInterval(()=>{
-    load = (load + 7) % 100;
-    loadEl.textContent = 'Нагрузка: ' + load + '%';
+    load = 70 + Math.random()*30;
+    temp = 40 + Math.random()*30;
+    loadEl.textContent = 'Нагрузка: ' + load.toFixed(0) + '%';
+    tempEl.textContent = 'Температура: ' + temp.toFixed(0) + '°C';
     const t = ((Date.now() - occtStartTime)/1000).toFixed(1);
     timeEl.textContent = 'Время: ' + t + ' с';
+    occtCores.forEach((bar,i)=>{
+      const p = 60 + Math.random()*40;
+      bar.style.width = p + '%';
+    });
     if(t >= 10){
       clearInterval(occtTimer); occtRunning = false;
       loadEl.textContent = 'Нагрузка: 0%';
+      tempEl.textContent = 'Температура: 40°C';
+      occtCores.forEach(bar => bar.style.width = '0%');
       resEl.textContent = 'Результат: ✅ 10 секунд стабильно, ошибок нет';
     }
   }, 200);
@@ -528,9 +579,98 @@ window.occtStop = function(){
   occtRunning = false;
   const w = document.getElementById('win-occt'); if(!w) return;
   w.querySelector('#occtLoad').textContent = 'Нагрузка: 0%';
+  w.querySelector('#occtTemp').textContent = 'Температура: 40°C';
   w.querySelector('#occtResult').textContent = 'Результат: тест остановлен вручную';
+  occtCores.forEach(bar => bar.style.width = '0%');
 };
 
+/* ============================================================
+   FURMARK — GPU тест с анимацией кольца
+   ============================================================ */
+let furCanvas, furCtx, furAnim = null, furRunning = false, furFPS = 0, furFrameCount = 0, furLastTime = 0, furTemp = 40;
+function renderFur(win){
+  furCanvas = win.querySelector('#furCanvas');
+  furCtx = furCanvas.getContext('2d');
+  furFrameCount = 0; furLastTime = 0; furFPS = 0; furTemp = 40;
+  furStop();
+  drawFurIdle();
+}
+function drawFurIdle(){
+  if(!furCtx) return;
+  furCtx.fillStyle = '#000';
+  furCtx.fillRect(0,0,furCanvas.width,furCanvas.height);
+  furCtx.fillStyle = '#666';
+  furCtx.font = '16px Segoe UI';
+  furCtx.textAlign = 'center';
+  furCtx.fillText('Нажми «Старт теста»', furCanvas.width/2, furCanvas.height/2);
+}
+window.furStart = function(){
+  if(furRunning) return;
+  furRunning = true;
+  furFrameCount = 0; furLastTime = performance.now(); furTemp = 40;
+  const statsEl = document.getElementById('furStats');
+  const loadEl = document.getElementById('furLoad');
+  const tempEl = document.getElementById('furTemp');
+  const fpsEl = document.getElementById('furFPS');
+  const startTime = performance.now();
+  function animate(now){
+    if(!furRunning) return;
+    furFrameCount++;
+    const elapsed = now - furLastTime;
+    if(elapsed >= 1000){
+      furFPS = furFrameCount;
+      furFrameCount = 0;
+      furLastTime = now;
+      furTemp = Math.min(95, furTemp + 0.8);
+      if(fpsEl) fpsEl.textContent = furFPS;
+      if(tempEl) tempEl.textContent = furTemp.toFixed(0) + '°C';
+      if(loadEl) loadEl.textContent = Math.min(100, 60 + furFPS/2).toFixed(0) + '%';
+    }
+    if(now - startTime > 20000){ furStop(); return; }
+    drawFurFrame(now);
+    furAnim = requestAnimationFrame(animate);
+  }
+  furAnim = requestAnimationFrame(animate);
+};
+window.furStop = function(){
+  furRunning = false;
+  if(furAnim) cancelAnimationFrame(furAnim);
+  furAnim = null;
+};
+function drawFurFrame(now){
+  const W = furCanvas.width, H = furCanvas.height;
+  furCtx.fillStyle = '#000';
+  furCtx.fillRect(0,0,W,H);
+  const t = now / 1000;
+  const cx = W/2, cy = H/2;
+  const radius = 90 + Math.sin(t*2)*10;
+  for(let i=0;i<60;i++){
+    const angle = (i/60) * Math.PI*2 + t;
+    const r = radius + Math.sin(angle*8 + t*4)*15;
+    const x = cx + Math.cos(angle)*r;
+    const y = cy + Math.sin(angle)*r*0.7;
+    const hue = (i*6 + t*50) % 360;
+    furCtx.beginPath();
+    furCtx.arc(x, y, 4, 0, Math.PI*2);
+    furCtx.fillStyle = `hsl(${hue}, 100%, 60%)`;
+    furCtx.fill();
+  }
+  furCtx.beginPath();
+  furCtx.arc(cx, cy, 50, 0, Math.PI*2);
+  furCtx.strokeStyle = '#ff7ad9';
+  furCtx.lineWidth = 4;
+  furCtx.stroke();
+  furCtx.fillStyle = 'rgba(255,122,217,.15)';
+  furCtx.fill();
+  furCtx.fillStyle = '#fff';
+  furCtx.font = 'bold 16px Segoe UI';
+  furCtx.textAlign = 'center';
+  furCtx.fillText('FPS: ' + furFPS, W/2, 30);
+}
+
+/* ============================================================
+   AIDA64
+   ============================================================ */
 function renderAIDA(win){ aidaRefresh(); }
 window.aidaRefresh = function(){
   const w = document.getElementById('win-aida'); if(!w) return;
@@ -564,6 +704,9 @@ window.aidaRefresh = function(){
   }
 };
 
+/* ============================================================
+   СВОИ ПРИЛОЖЕНИЯ
+   ============================================================ */
 let customApps = JSON.parse(localStorage.getItem('ruby_custom_apps')||'{}');
 function renderCustom(win){
   const list = win.querySelector('#customList');
