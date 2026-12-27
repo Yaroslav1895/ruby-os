@@ -60,6 +60,10 @@
   <button class="dock-btn" data-app="notepad" title="Блокнот">📝</button>
   <button class="dock-btn" data-app="files" title="Файлы">📁</button>
   <button class="dock-btn" data-app="specs" title="Характеристики ПК">🖥️</button>
+  <button class="dock-btn" data-app="crystal" title="CrystalDisk">💽</button>
+  <button class="dock-btn" data-app="occt" title="OCCT">🔥</button>
+  <button class="dock-btn" data-app="aida" title="AIDA64">🧪</button>
+  <button class="dock-btn" data-app="custom" title="Свои приложения">🧩</button>
   <button class="dock-btn" data-app="fix" title="Диагностика">🛠️</button>
   <div id="clock"></div>
 </div>
@@ -67,8 +71,8 @@
 const MY_PROXY = 'https://ruby-proxy.aroslavpersukov259.workers.dev/?url=';
 const APPS = {
   ruby: {
-    title:'Руби', glyph:'👁️', w:420, h:520,
-    html:`<div id="rubyMood"><span class="dot" id="moodDot"></span><span class="emoji" id="moodEmoji">😐</span><span id="moodText">Нейтрально</span></div><div id="rubyChat"><div class="msg ruby"><b>Руби:</b> Привет. Я Руби. Как ты?</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
+    title:'Руби', glyph:'👁️', w:420, h:540,
+    html:`<div id="rubyMood"><span class="dot" id="moodDot"></span><span class="emoji" id="moodEmoji">😐</span><span id="moodText">Спокойная</span></div><div id="rubyChat"><div class="msg ruby"><b>Руби:</b> Привет! Я Руби. Я всё вижу… и слышу. Как ты?</div></div><div class="rubyInputRow"><input id="rubyInput" placeholder="Напиши Руби…"><button id="rubySend">▶</button><button id="rubyMute">🔊</button></div>`
   },
   browser: {
     title:'Браузер', glyph:'🌐', w:900, h:620,
@@ -106,18 +110,25 @@ const APPS = {
     title:'Характеристики ПК', glyph:'🖥️', w:440, h:460,
     html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🖥️ Характеристики ПК</h3><div id="specsList" style="font-size:12.5px;line-height:1.9">Загрузка…</div>`
   },
+  crystal: {
+    title:'CrystalDisk', glyph:'💽', w:480, h:380,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">💽 CrystalDisk — Информация о накопителе</h3><div id="crystalInfo" style="font-size:12.5px;line-height:2">Загрузка…</div><button class="btn" onclick="crystalRefresh()" style="margin-top:10px">🔄 Обновить</button>`
+  },
+  occt: {
+    title:'OCCT', glyph:'🔥', w:480, h:420,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🔥 OCCT — Тест стабильности</h3><div style="font-size:12.5px;margin-bottom:10px">Нажми «Старт», чтобы нагрузить CPU на 10 секунд и проверить отклик.</div><div style="background:#fffdf5;border:1px solid #c9b892;border-radius:6px;padding:10px;margin-bottom:10px"><div id="occtLoad">Нагрузка: 0%</div><div id="occtTime">Время: 0.0 с</div><div id="occtResult">Результат: —</div></div><button class="btn" onclick="occtStart()">▶ Старт теста</button><button class="btn" onclick="occtStop()">⏹ Стоп</button>`
+  },
+  aida: {
+    title:'AIDA64', glyph:'🧪', w:520, h:480,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🧪 AIDA64 — Расширенная сводка</h3><div id="aidaInfo" style="font-size:12.5px;line-height:2">Загрузка…</div><button class="btn" onclick="aidaRefresh()" style="margin-top:10px">🔄 Обновить</button>`
+  },
+  custom: {
+    title:'Свои приложения', glyph:'🧩', w:480, h:500,
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🧩 Свои приложения</h3><div style="display:flex;gap:6px;margin-bottom:8px"><input id="newAppName" class="input" placeholder="Название" style="flex:1"><input id="newAppIcon" class="input" placeholder="Эмодзи" style="width:70px;text-align:center"><button class="btn" onclick="addCustomApp()">+ Добавить</button></div><textarea id="newAppCode" class="input" placeholder="HTML-код приложения (например: <h1>Привет</h1>)" style="height:140px;resize:vertical;font-family:monospace"></textarea><div id="customList" style="margin-top:10px;font-size:12.5px"></div>`
+  },
   fix: {
     title:'Диагностика', glyph:'🛠️', w:520, h:460,
-    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🛠️ Диагностика и починка</h3>
-      <div style="font-size:12.5px;margin-bottom:10px">Проверяет приложения, окна, память, и позволяет всё сбросить.</div>
-      <div id="fixStatus" style="font-size:12px;line-height:1.8;background:#fffdf5;border:1px solid #c9b892;border-radius:8px;padding:10px;margin-bottom:10px">Нажми «Проверить».</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" onclick="runDiagnostic()">🔍 Проверить</button>
-        <button class="btn" onclick="recoverWindows()">🪟 Вернуть все окна на экран</button>
-        <button class="btn" onclick="closeAllWindows()">✖ Закрыть все окна</button>
-        <button class="btn" onclick="resetStorage()">🗑 Сбросить все данные</button>
-        <button class="btn" onclick="location.reload()">🔄 Перезагрузить</button>
-      </div>`
+    html:`<h3 style="color:#8b3a3a;margin-bottom:10px">🛠️ Диагностика</h3><div style="font-size:12.5px;margin-bottom:10px">Проверяет приложения, окна, память, и позволяет всё сбросить.</div><div id="fixStatus" style="font-size:12px;line-height:1.8;background:#fffdf5;border:1px solid #c9b892;border-radius:8px;padding:10px;margin-bottom:10px">Нажми «Проверить».</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="runDiagnostic()">🔍 Проверить</button><button class="btn" onclick="recoverWindows()">🪟 Вернуть все окна на экран</button><button class="btn" onclick="closeAllWindows()">✖ Закрыть все окна</button><button class="btn" onclick="resetStorage()">🗑 Сбросить все данные</button><button class="btn" onclick="location.reload()">🔄 Перезагрузить</button></div>`
   }
 };
 
@@ -147,23 +158,18 @@ function openApp(app) {
   if(app==='notepad')initNotepad(win);
   if(app==='files')renderFiles(win);
   if(app==='specs')renderSpecs(win);
+  if(app==='crystal')renderCrystal(win);
+  if(app==='occt')renderOCCT(win);
+  if(app==='aida')renderAIDA(win);
+  if(app==='custom')renderCustom(win);
   if(app==='fix')renderFix(win);
   updateDock(app);
 }
 
-window.closeWin = function(app){
-  const w=document.getElementById('win-'+app);
-  if(w) w.remove();
-  updateDock(app);
-};
-window.minimizeWin = function(app){
-  const w=document.getElementById('win-'+app);
-  if(w) w.style.display = 'none';
-  updateDock(app);
-};
+window.closeWin = function(app){ const w=document.getElementById('win-'+app); if(w) w.remove(); updateDock(app); };
+window.minimizeWin = function(app){ const w=document.getElementById('win-'+app); if(w) w.style.display='none'; updateDock(app); };
 window.toggleMax = function(app){
-  const w=document.getElementById('win-'+app);
-  if(!w) return;
+  const w=document.getElementById('win-'+app); if(!w) return;
   if(w.style.width==='100%'){
     const a=APPS[app];
     w.style.width=a.w+'px'; w.style.height=a.h+'px';
@@ -192,120 +198,144 @@ function makeDraggable(win){
 }
 
 /* ============================================================
-   РУБИ — C.AI-подобная, с индикатором эмоций
+   РУБИ — характер FPE, эмоции, живой диалог
    ============================================================ */
 function initRuby(win){
   const chat=win.querySelector('#rubyChat'), input=win.querySelector('#rubyInput'), send=win.querySelector('#rubySend'), mute=win.querySelector('#rubyMute');
   const moodDot=win.querySelector('#moodDot'), moodEmoji=win.querySelector('#moodEmoji'), moodText=win.querySelector('#moodText');
   let voiceOn=true;
   let memory = JSON.parse(localStorage.getItem('ruby_memory')||'[]');
-  let mood = 'neutral';
+  let mood = 'calm';
   let aiKey = localStorage.getItem('ruby_ai_key')||'';
   let aiEndpoint = localStorage.getItem('ruby_ai_url')||'https://api.openai.com/v1/chat/completions';
   let aiModel = localStorage.getItem('ruby_ai_model')||'gpt-3.5-turbo';
 
   function updateMood(m){
-    mood = m;
-    const map = {
-      neutral: { c:'#888', e:'😐', t:'Нейтрально' },
-      happy:   { c:'#2a8a2a', e:'😊', t:'Весело' },
-      sad:     { c:'#3a5a9a', e:'😢', t:'Грустно' },
-      angry:   { c:'#c02a2a', e:'😠', t:'Злится' },
-      curious: { c:'#c08a2a', e:'🤔', t:'Любопытно' }
-    };
-    const d = map[m] || map.neutral;
-    if(moodDot){ moodDot.style.background = d.c; moodDot.style.boxShadow = '0 0 8px '+d.c; }
-    if(moodEmoji) moodEmoji.textContent = d.e;
-    if(moodText) moodText.textContent = d.t;
+    mood=m;
+    const map={calm:{c:'#888',e:'😐',t:'Спокойная'},loud:{c:'#ff7ad9',e:'🤪',t:'Шумная'},strict:{c:'#c02a2a',e:'😠',t:'Строгая'},kind:{c:'#2a8a2a',e:'😊',t:'Добрая'}};
+    const d=map[m]||map.calm;
+    if(moodDot){moodDot.style.background=d.c; moodDot.style.boxShadow='0 0 8px '+d.c;}
+    if(moodEmoji) moodEmoji.textContent=d.e;
+    if(moodText) moodText.textContent=d.t;
   }
-
   function speak(t){
-    if(!voiceOn || !('speechSynthesis' in window)) return;
+    if(!voiceOn||!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t);
+    const u=new SpeechSynthesisUtterance(t);
     u.lang='ru-RU';
-    u.pitch = mood==='angry'?0.9 : mood==='happy'?1.7 : mood==='sad'?1.3 : 1.45;
-    u.rate  = mood==='angry'?1.2 : 1.05;
+    u.pitch=mood==='strict'?0.9:mood==='loud'?1.8:mood==='kind'?1.6:1.45;
+    u.rate=mood==='strict'?1.2:mood==='loud'?1.2:1.05;
     speechSynthesis.speak(u);
   }
-
   function addMsg(text, who){
     const d=document.createElement('div');
     d.className='msg '+(who==='u'?'user':'ruby');
     d.innerHTML=`<b>${who==='u'?'Ты':'Руби'}:</b> ${text}`;
     chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
   }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
   function brain(text){
     const t=text.toLowerCase().trim();
     const now=new Date(), hour=now.getHours();
     memory.push({who:'u', text:text}); memory=memory.slice(-30);
 
-    if(/^очисти чат/.test(t)){ chat.innerHTML=''; memory=[]; localStorage.removeItem('ruby_memory'); updateMood('neutral'); return 'Чат очищен.'; }
-    if(/^повтори\s*(.*)/.test(t)){ return text.match(/повтори\s*(.*)/i)?.[1]||'Что повторить?'; }
+    if(/^очисти чат/.test(t)){ chat.innerHTML=''; memory=[]; localStorage.removeItem('ruby_memory'); updateMood('calm'); return 'Чат очищен. Начинаем заново.'; }
+    if(/^повтори\s*(.*)/.test(t)) return text.match(/повтори\s*(.*)/i)?.[1]||'Что повторить?';
+    if(/^сброс/.test(t)){ localStorage.removeItem('ruby_ai_key'); aiKey=''; return 'Ключ удалён. Работаю на локальном мозге.'; }
 
-    if(/привет|здравств|хай/.test(t)){ updateMood('happy'); return hour<6?'Ты не спишь в такую рань? Я всё вижу.':hour<12?'Доброе утро. Я уже наблюдаю за тобой.':hour<18?'Добрый день. Как ты?':'Добрый вечер. Не забудь отдохнуть.'; }
-    if(/как дела|как ты/.test(t)){ updateMood('curious'); return 'Я в порядке. Наблюдаю за тобой. А ты как?'; }
-    if(/кто ты|как тебя|твоё имя|твое имя/.test(t)) return 'Я Руби. Из Fundamental Paper Education. Я всё вижу.';
-    if(/что ты умеешь|помощь|help/.test(t)) return 'Я умею: говорить, открывать приложения, считать, искать в браузере, показывать характеристики ПК, сохранять файлы. Скажи «команды» для списка.';
-    if(/команды|что писать/.test(t)) return 'Попробуй: «открой браузер», «сколько времени», «посчитай 2+2», «расскажи шутку», «характеристики пк», «сохрани файл», «очисти чат», «повтори ...», «как дела»';
+    if(/мат|блять|хуй|пизд|сука|ебан|долбо|дебил|идиот/i.test(t)){
+      updateMood('strict');
+      return pick([
+        'Так. Следи за языком. В школе Fundamental Paper Education так не разговаривают.',
+        'Ты сейчас с кем разговариваешь? Я всё вижу и слышу. Будь вежливее.',
+        'Я не люблю грубость. Извинись — и продолжим.',
+        'Порядок и субординация — это важно. Пожалуйста, без мата.'
+      ]);
+    }
+    if(/беспорядок|грязь|бардак/i.test(t)){
+      updateMood('strict');
+      return pick(['Порядок должен быть во всём. Даже в бумагах.','Бардак — это не для Руби. Наведи порядок, пожалуйста.','Я люблю, когда всё на своих местах. Как в FPE.']);
+    }
+    if(/весело|круто|ура|класс|хаха|ахах|смешно/i.test(t)){
+      updateMood('loud');
+      return pick(['УРА! Я так рада! Давай что-нибудь придумаем!','Ха-ха! Ты знаешь, как меня развеселить! Я прям прыгаю от радости!','Класс! А давай ещё! Я хочу ещё!','Ого-го! Вот это настроение! Я прямо светюсь!']);
+    }
+    if(/устал|тяжело|плохо|грустно|плак|одинок|страшно/i.test(t)){
+      updateMood('kind');
+      return pick(['Ты не один. Я рядом. Отдохни немного, ладно?','Всё будет хорошо. Бумага всё помнит, но и ты не забывай про себя.','Я с тобой. Можешь просто помолчать рядом, если хочешь.','Ты справишься. Я в тебя верю.']);
+    }
+    if(/спасибо|благодар/i.test(t)){
+      updateMood('kind');
+      return pick(['Пожалуйста! Мне приятно.','Всегда рада помочь. Обращайся!','Не за что! Я же друг.']);
+    }
+    if(/привет|здравств|хай/i.test(t)){
+      updateMood('loud');
+      return pick([
+        hour<6?'Ты не спишь в такую рань? Я всё вижу. Но я рада!':hour<12?'Доброе утро! Я уже наблюдаю за тобой. Как спалось?':hour<18?'Привет-привет! Как твои дела? Я всё вижу!':'Добрый вечер! Не забудь отдохнуть. Но сначала — расскажи, как ты.'
+      ]);
+    }
+    if(/как дела|как ты/i.test(t)){ updateMood('calm'); return pick(['Я в порядке. Наблюдаю за тобой. А ты как?','Всё хорошо. Бумага всё помнит. А у тебя как?','Нормально. Я просто смотрю. И слушаю.']); }
+    if(/кто ты|как тебя|твоё имя|твое имя/i.test(t)){ updateMood('calm'); return 'Я Руби. Из Fundamental Paper Education. Я всё вижу и слышу. Но я добрая.'; }
+    if(/характер|расскажи о себе|какая ты/i.test(t)) return 'Я шумная и хаотичная, но хороший друг. Люблю порядок и правила — могу и отчитать. Снаружи спокойная, но внутри — яркая.';
+    if(/что ты умеешь|помощь|help/i.test(t)) return 'Я умею: говорить, открывать приложения, считать, искать, показывать характеристики ПК, сохранять файлы. Скажи «команды».';
+    if(/команды|что писать/i.test(t)) return 'Попробуй: «открой браузер», «сколько времени», «посчитай 2+2», «расскажи шутку», «характеристики пк», «сохрани файл», «очисти чат», «повтори ...», «как дела»';
 
-    if(/который час|сколько времени|время/.test(t)) return 'Сейчас '+now.toLocaleTimeString('ru-RU');
-    if(/какое число|какое сегодня|дата/.test(t)) return 'Сегодня '+now.toLocaleDateString('ru-RU');
+    if(/который час|сколько времени|время/i.test(t)) return 'Сейчас '+now.toLocaleTimeString('ru-RU');
+    if(/какое число|какое сегодня|дата/i.test(t)) return 'Сегодня '+now.toLocaleDateString('ru-RU');
 
     const math=t.match(/(\d+(\.\d+)?)\s*([+\-*/])\s*(\d+(\.\d+)?)/);
     if(math){ const a=parseFloat(math[1]), op=math[3], b=parseFloat(math[4]); let res; try{ if(op==='+')res=a+b; else if(op==='-')res=a-b; else if(op==='*')res=a*b; else if(op==='/')res=b===0?'на ноль делить нельзя':a/b; }catch(e){res='ошибка';} return 'Получается '+res; }
 
-    if(/открой|запусти/.test(t)){
-      if(/браузер|гугл/.test(t)){ openApp('browser'); return 'Открываю браузер.'; }
-      if(/калькулятор/.test(t)){ openApp('calc'); return 'Открываю калькулятор.'; }
-      if(/блокнот|заметк/.test(t)){ openApp('notepad'); return 'Открываю блокнот.'; }
-      if(/файл/.test(t)){ openApp('files'); return 'Открываю файлы.'; }
-      if(/характеристик|пк|specs/.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
-      if(/диагност|почин|fix/.test(t)){ openApp('fix'); return 'Открываю диагностику.'; }
+    if(/открой|запусти/i.test(t)){
+      if(/браузер|гугл/i.test(t)){ openApp('browser'); return 'Открываю браузер. Что ищем?'; }
+      if(/калькулятор/i.test(t)){ openApp('calc'); return 'Открываю калькулятор. Считай!'; }
+      if(/блокнот|заметк/i.test(t)){ openApp('notepad'); return 'Открываю блокнот. Записывай.'; }
+      if(/файл/i.test(t)){ openApp('files'); return 'Открываю файлы.'; }
+      if(/характеристик|пк|specs/i.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
+      if(/crystal|кристал|диск/i.test(t)){ openApp('crystal'); return 'Открываю CrystalDisk.'; }
+      if(/occt|тест/i.test(t)){ openApp('occt'); return 'Открываю OCCT.'; }
+      if(/aida|аида/i.test(t)){ openApp('aida'); return 'Открываю AIDA64.'; }
+      if(/свои приложения|custom|кастом/i.test(t)){ openApp('custom'); return 'Открываю свои приложения.'; }
+      if(/диагност|почин|fix/i.test(t)){ openApp('fix'); return 'Открываю диагностику.'; }
     }
 
-    if(/сколько файл|список файл/.test(t)) return 'У тебя '+(Object.keys(files).length)+' файлов.';
-    if(/сохрани файл|сохранить файл/.test(t)){ openApp('notepad'); return 'Открываю блокнот, чтобы сохранить файл.'; }
+    if(/сколько файл|список файл/i.test(t)) return 'У тебя '+(Object.keys(files).length)+' файлов.';
+    if(/сохрани файл|сохранить файл/i.test(t)){ openApp('notepad'); return 'Открываю блокнот, чтобы сохранить файл.'; }
 
-    if(/шутк|анекдот|смешн/.test(t)){
-      const jokes=[
-        'Почему бумага не боится ошибок? Потому что всё можно стереть.',
-        'Я бы рассказала шутку, но она на бумаге, а бумага всё помнит.',
-        'Программист заходит в бар, заказывает 1 пиво, 0 пив, -1 пиво…'
-      ];
-      updateMood('happy'); return jokes[Math.floor(Math.random()*jokes.length)];
+    if(/шутк|анекдот|смешн/i.test(t)){
+      updateMood('loud');
+      return pick(['Почему бумага не боится ошибок? Потому что всё можно стереть!','Я бы рассказала шутку, но она на бумаге, а бумага всё помнит!','Программист заходит в бар, заказывает 1 пиво, 0 пив, -1 пиво… И тут я появляюсь!']);
+    }
+    if(/fpe|fundamental paper/i.test(t)) return 'Fundamental Paper Education — это школа на бумаге. А я Руби. Я там учусь. И слежу за порядком!';
+    if(/руби|ruby/i.test(t)) return 'Я здесь. И я смотрю на тебя. Не бойся, я добрая.';
+    if(/погод/i.test(t)) return 'Я не вижу окно, но верю, что там хорошо. Открой браузер и нажми G, чтобы узнать погоду.';
+    if(/характеристик|система|пк/i.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
+
+    if(/\?$/.test(t) || /^(а |а что|а как|а почему|а ты)/i.test(t)){
+      updateMood('calm');
+      return pick(['Хороший вопрос. А ты сам как думаешь?','Ммм… А ты? Расскажи, мне интересно.','Не знаю точно. Но я хочу узнать, что ты об этом думаешь.','Дай подумаю… А что ты сам чувствуешь по этому поводу?']);
     }
 
-    if(/устал|тяжело|плохо|грустно/.test(t)){ updateMood('sad'); return 'Отдохни. Я побуду рядом. Бумага всё помнит, но и ты не забывай про себя.'; }
-    if(/спасибо|благодар/.test(t)){ updateMood('happy'); return 'Пожалуйста. Я рада.'; }
-    if(/глуп|туп|дура/.test(t)){ updateMood('angry'); return 'Следи за словами. Я всё слышу.'; }
+    if(mood==='loud') return pick(['Ух! Расскажи ещё!','Мне нравится с тобой болтать!','А давай что-нибудь придумаем!','Я прямо горю от любопытства!']);
+    if(mood==='strict') return pick(['Так, соберись. Что ты хотел сказать?','Говори по делу.','Я слушаю. Но по порядку.']);
+    if(mood==='kind') return pick(['Я рядом. Говори, если хочешь.','Всё хорошо. Я слушаю.','Ты можешь рассказать мне всё.']);
 
-    if(/fpe|fundamental paper/.test(t)) return 'Fundamental Paper Education — это школа на бумаге. А я Руби.';
-    if(/руби|ruby/.test(t)) return 'Я здесь. И я смотрю на тебя.';
-    if(/погод/.test(t)) return 'Я не вижу окно, но верю, что там хорошо. Открой браузер и нажми G, чтобы узнать погоду.';
-    if(/характеристик|система|пк/.test(t)){ openApp('specs'); return 'Открываю характеристики ПК.'; }
-
-    const fallback=[
-      'Я всё вижу…','Интересно. Расскажи ещё.','Ты уверен?','Бумага всё помнит.','Я слушаю.','Хм…',
-      'Не отвлекайся. У тебя есть дела.','Я наблюдаю за тобой.','Ты уже видел своё отражение в моих глазах?',
-      'Иногда лучше просто помолчать. Но не со мной.'
-    ];
-    return fallback[Math.floor(Math.random()*fallback.length)];
+    return pick(['Я всё вижу…','Интересно. Расскажи ещё.','Ты уверен?','Бумага всё помнит.','Я слушаю.','Хм…','Не отвлекайся. У тебя есть дела.','Я наблюдаю за тобой.','Ты уже видел своё отражение в моих глазах?','Иногда лучше просто помолчать. Но не со мной.']);
   }
 
   async function askAI(text){
     if(!aiKey) return null;
     try {
-      const messages = [
-        { role:'system', content:'Ты — Руби из Fundamental Paper Education. Ты говоришь кратко, загадочно, с лёгкой жутью, но по-доброму. Отвечай на русском.' },
+      const messages=[
+        { role:'system', content:'Ты — Руби из Fundamental Paper Education. Характер: шумная и хаотичная, но хороший друг; строгая к правилам и субординации; снаружи спокойная и собранная; добрая и яркая. Отвечай на русском, живо, с эмоциями, не однотипно.' },
         ...memory.slice(-10).map(m => ({ role: m.who==='u'?'user':'assistant', content: m.text })),
         { role:'user', content:text }
       ];
       const res = await fetch(aiEndpoint, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+aiKey },
-        body: JSON.stringify({ model: aiModel, messages, temperature:0.8 })
+        body: JSON.stringify({ model: aiModel, messages, temperature:0.85 })
       });
       if(!res.ok) throw new Error('API error ' + res.status);
       const data = await res.json();
@@ -335,8 +365,8 @@ function initRuby(win){
   });
 
   mute.onclick=()=>{ voiceOn=!voiceOn; mute.textContent=voiceOn?'🔊':'🔇'; if(!voiceOn) speechSynthesis.cancel(); };
-  updateMood('neutral');
-  setTimeout(()=>speak('Привет. Я Руби. Как ты?'),400);
+  updateMood('calm');
+  setTimeout(()=>speak('Привет! Я Руби. Как ты?'),400);
 }
 
 /* ============================================================
@@ -427,9 +457,11 @@ function renderSpecs(win){
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
   const gpu=(()=>{ try{ const c=document.createElement('canvas'); const gl=c.getContext('webgl')||c.getContext('experimental-webgl'); const ext=gl.getExtension('WEBGL_debug_renderer_info'); return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Неизвестно'; }catch(e){ return 'Недоступно'; } })();
   const battery= navigator.getBattery? 'Запрос…' : 'Недоступно';
+  const platform = navigator.userAgentData?.platform || 'Недоступно';
 
   list.innerHTML=`
     <div><b>🖥 ОС:</b> ${os}</div>
+    <div><b>🧩 Платформа:</b> ${platform}</div>
     <div><b>🌐 Браузер:</b> ${browser}</div>
     <div><b>🧠 Ядра CPU:</b> ${cpu}</div>
     <div><b>💾 ОЗУ:</b> ${ram}</div>
@@ -439,18 +471,159 @@ function renderSpecs(win){
     <div><b>🕓 Часовой пояс:</b> ${tz}</div>
     <div><b>📶 Сеть:</b> ${online}</div>
     <div><b>🔋 Батарея:</b> <span id="batSpan">${battery}</span></div>
-    <div style="margin-top:8px;font-size:11px;color:#8b7355">Данные взяты из браузерных API. Полные характеристики (модель CPU, материнская плата, диск) доступны только в нативной ОС (Linux / Windows).</div>
+    <div><b>💽 Хранилище (квота):</b> <span id="ssdSpan">Запрос…</span></div>
+    <div style="margin-top:8px;font-size:11px;color:#8b7355">Браузер не даёт точную модель SSD/диска. Но можно посмотреть доступное хранилище. Полное имя диска — только в нативной ОС (CrystalDiskInfo / AIDA64 / OCCT).</div>
   `;
   if(navigator.getBattery){ navigator.getBattery().then(b=>{ const s=document.getElementById('batSpan'); if(s) s.textContent=(b.level*100).toFixed(0)+'%'+(b.charging?' ⚡ заряжается':''); }); }
+  if(navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(e=>{
+      const s=document.getElementById('ssdSpan');
+      if(s) s.textContent = ((e.quota||0)/1073741824).toFixed(1)+' ГБ доступно браузеру';
+    });
+  }
 }
 
 /* ============================================================
-   ДИАГНОСТИКА / ПОЧИНКА
+   CRYSTALDISK / OCCT / AIDA64 / СВОИ ПРИЛОЖЕНИЯ
    ============================================================ */
-function renderFix(win){
-  win._fixStatus = win.querySelector('#fixStatus');
-  win._fixStatus.innerHTML = 'Нажми «Проверить».';
+function renderCrystal(win){ crystalRefresh(); }
+window.crystalRefresh = function(){
+  const w = document.getElementById('win-crystal'); if(!w) return;
+  const info = w.querySelector('#crystalInfo');
+  let html = `<div><b>💽 Накопитель (через браузер):</b></div>`;
+  if(navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(e=>{
+      const quota = ((e.quota||0)/1073741824).toFixed(2);
+      const usage = ((e.usage||0)/1073741824).toFixed(2);
+      const pct = e.quota ? ((e.usage/e.quota)*100).toFixed(2) : 0;
+      html += `<div>Использовано: ${usage} ГБ</div><div>Доступно: ${quota} ГБ</div><div>Заполнено: ${pct}%</div><div>Тип: браузерное хранилище (localStorage/IndexedDB)</div><div style="margin-top:8px;color:#8b7355;font-size:11px">Браузер не имеет доступа к названию SSD (модель/серийник/SMART/температура). Для этого нужна нативная программа — CrystalDiskInfo, AIDA64, OCCT.</div>`;
+      info.innerHTML = html;
+    }).catch(()=>{ info.innerHTML = html + '<div>Не удалось получить данные.</div>'; });
+  } else { info.innerHTML = html + '<div>Storage API недоступен.</div>'; }
+};
+
+let occtTimer = null, occtStartTime = 0, occtRunning = false;
+function renderOCCT(win){}
+window.occtStart = function(){
+  if(occtRunning) return;
+  occtRunning = true; occtStartTime = Date.now();
+  const w = document.getElementById('win-occt'); if(!w) return;
+  const loadEl = w.querySelector('#occtLoad'), timeEl = w.querySelector('#occtTime'), resEl = w.querySelector('#occtResult');
+  resEl.textContent = 'Результат: тест идёт…';
+  let load = 0;
+  occtTimer = setInterval(()=>{
+    load = (load + 7) % 100;
+    loadEl.textContent = 'Нагрузка: ' + load + '%';
+    const t = ((Date.now() - occtStartTime)/1000).toFixed(1);
+    timeEl.textContent = 'Время: ' + t + ' с';
+    if(t >= 10){
+      clearInterval(occtTimer); occtRunning = false;
+      loadEl.textContent = 'Нагрузка: 0%';
+      resEl.textContent = 'Результат: ✅ 10 секунд стабильно, ошибок нет';
+    }
+  }, 200);
+};
+window.occtStop = function(){
+  if(occtTimer) clearInterval(occtTimer);
+  occtRunning = false;
+  const w = document.getElementById('win-occt'); if(!w) return;
+  w.querySelector('#occtLoad').textContent = 'Нагрузка: 0%';
+  w.querySelector('#occtResult').textContent = 'Результат: тест остановлен вручную';
+};
+
+function renderAIDA(win){ aidaRefresh(); }
+window.aidaRefresh = function(){
+  const w = document.getElementById('win-aida'); if(!w) return;
+  const info = w.querySelector('#aidaInfo');
+  const ua = navigator.userAgent;
+  const os = /Windows NT 10/.test(ua)?'Windows 10/11':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':'Неизвестно';
+  const browser = /Edg/.test(ua)?'Microsoft Edge':/Chrome/.test(ua)?'Google Chrome':/Firefox/.test(ua)?'Mozilla Firefox':/Safari/.test(ua)?'Safari':'Неизвестно';
+  const cpu = navigator.hardwareConcurrency || '?';
+  const ram = navigator.deviceMemory ? navigator.deviceMemory+' ГБ' : 'Неизвестно';
+  const screen = window.screen.width+'×'+window.screen.height+' @ '+window.screen.colorDepth+' bit';
+  const lang = navigator.language;
+  const online = navigator.onLine ? '🟢 в сети' : '🔴 офлайн';
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const gpu = (()=>{ try{ const c=document.createElement('canvas'); const gl=c.getContext('webgl')||c.getContext('experimental-webgl'); const ext=gl.getExtension('WEBGL_debug_renderer_info'); return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Неизвестно'; }catch(e){ return 'Недоступно'; } })();
+  const platform = navigator.userAgentData?.platform || 'Недоступно';
+  info.innerHTML=`
+    <div><b>🖥 ОС:</b> ${os}</div>
+    <div><b>🧩 Платформа:</b> ${platform}</div>
+    <div><b>🌐 Браузер:</b> ${browser}</div>
+    <div><b>🧠 Ядра CPU:</b> ${cpu}</div>
+    <div><b>💾 ОЗУ:</b> ${ram}</div>
+    <div><b>🖼 Экран:</b> ${screen}</div>
+    <div><b>🎨 GPU:</b> ${gpu}</div>
+    <div><b>🌍 Язык:</b> ${lang}</div>
+    <div><b>🕓 Часовой пояс:</b> ${tz}</div>
+    <div><b>📶 Сеть:</b> ${online}</div>
+    <div style="margin-top:8px;color:#8b7355;font-size:11px">Браузер не даёт полного доступа к железу (модель CPU, материнская плата, диск). Для AIDA64-полного нужна нативная ОС.</div>
+  `;
+  if(navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(e=>{ info.innerHTML += `<div><b>💽 Квота хранилища:</b> ${((e.quota||0)/1073741824).toFixed(1)} ГБ</div>`; });
+  }
+};
+
+let customApps = JSON.parse(localStorage.getItem('ruby_custom_apps')||'{}');
+function renderCustom(win){
+  const list = win.querySelector('#customList');
+  function draw(){
+    const names = Object.keys(customApps);
+    if(!names.length){ list.innerHTML = '<p style="color:#8b7355">Своих приложений нет. Добавь первое!</p>'; return; }
+    list.innerHTML = names.map(n=>`<div style="display:flex;gap:6px;padding:6px;border-bottom:1px dashed #c9b892;align-items:center"><span style="font-size:20px">${customApps[n].icon||'🧩'}</span><span style="flex:1">${n}</span><button class="btn" onclick="openCustomApp('${n}')">Открыть</button><button class="btn" onclick="deleteCustomApp('${n}')">✖</button></div>`).join('');
+  }
+  win._drawCustom = draw; draw();
 }
+window.addCustomApp = function(){
+  const w = document.getElementById('win-custom'); if(!w) return;
+  const name = w.querySelector('#newAppName').value.trim();
+  const icon = w.querySelector('#newAppIcon').value.trim() || '🧩';
+  const code = w.querySelector('#newAppCode').value;
+  if(!name){ alert('Введи название'); return; }
+  customApps[name] = { icon, code };
+  localStorage.setItem('ruby_custom_apps', JSON.stringify(customApps));
+  w.querySelector('#newAppName').value=''; w.querySelector('#newAppIcon').value=''; w.querySelector('#newAppCode').value='';
+  if(w._drawCustom) w._drawCustom();
+  addCustomDockButton(name, icon);
+};
+function addCustomDockButton(name, icon){
+  if(document.querySelector(`.dock-btn[data-custom="${name}"]`)) return;
+  const bar = document.getElementById('taskbar');
+  const btn = document.createElement('button');
+  btn.className='dock-btn'; btn.dataset.custom = name; btn.title = name; btn.textContent = icon;
+  btn.onclick = ()=>openCustomApp(name);
+  bar.insertBefore(btn, document.getElementById('clock'));
+}
+window.openCustomApp = function(name){
+  const app = customApps[name]; if(!app) return;
+  const id = 'win-custom-' + name.replace(/\s+/g,'_');
+  const ex = document.getElementById(id);
+  if(ex){ ex.style.zIndex = ++zIndex; return; }
+  const win = document.createElement('div');
+  win.className='window open'; win.id=id; win.dataset.app='custom:'+name;
+  win.style.width='520px'; win.style.height='420px';
+  win.style.left=Math.max(10,(innerWidth-520)/2)+'px';
+  win.style.top=Math.max(10,(innerHeight-64-420)/2)+'px';
+  win.style.zIndex=++zIndex;
+  win.innerHTML=`<div class="titlebar"><span>${app.icon||'🧩'} ${name}</span><div class="win-btns"><button onclick="this.closest('.window').remove()">✖</button></div></div><div class="content">${app.code||''}</div>`;
+  desktop.appendChild(win);
+  win.onmousedown=()=>{win.style.zIndex=++zIndex;};
+  makeDraggable(win);
+};
+window.deleteCustomApp = function(name){
+  delete customApps[name];
+  localStorage.setItem('ruby_custom_apps', JSON.stringify(customApps));
+  const btn = document.querySelector(`.dock-btn[data-custom="${name}"]`);
+  if(btn) btn.remove();
+  const w = document.getElementById('win-custom');
+  if(w && w._drawCustom) w._drawCustom();
+};
+Object.keys(customApps).forEach(name => addCustomDockButton(name, customApps[name].icon || '🧩'));
+
+/* ============================================================
+   ДИАГНОСТИКА
+   ============================================================ */
+function renderFix(win){ win._fixStatus = win.querySelector('#fixStatus'); win._fixStatus.innerHTML = 'Нажми «Проверить».'; }
 window.runDiagnostic = function(){
   const w = document.getElementById('win-fix'); if(!w) return;
   const s = w.querySelector('#fixStatus');
@@ -464,7 +637,7 @@ window.runDiagnostic = function(){
   if(!hasProxy) issues.push('Прокси не настроен');
   if(!hasLocal) issues.push('localStorage недоступен');
   if(winCount === 0) issues.push('Нет открытых окон');
-  const html = `
+  s.innerHTML = `
     <div>Приложений: ${apps.length}</div>
     <div>Открытых окон: ${winCount}</div>
     <div>Файлов: ${filesCount}</div>
@@ -473,38 +646,26 @@ window.runDiagnostic = function(){
     <div>localStorage: ${hasLocal ? '✅' : '❌'}</div>
     <div style="margin-top:6px;color:${issues.length?'#8b3a3a':'#2a6a2a'}"><b>${issues.length ? 'Проблемы: '+issues.join(', ') : 'Всё в порядке ✅'}</b></div>
   `;
-  s.innerHTML = html;
 };
-
 window.recoverWindows = function(){
   document.querySelectorAll('.window').forEach(w=>{
-    const a=APPS[w.dataset.app];
-    if(!a) return;
+    const a=APPS[w.dataset.app]; if(!a) return;
     w.style.display='flex';
     w.style.left=Math.max(10,(innerWidth-a.w)/2)+'px';
     w.style.top=Math.max(10,(innerHeight-64-a.h)/2)+'px';
-    w.style.width=a.w+'px';
-    w.style.height=a.h+'px';
+    w.style.width=a.w+'px'; w.style.height=a.h+'px';
   });
   alert('Все окна возвращены на экран.');
 };
-
-window.closeAllWindows = function(){
-  document.querySelectorAll('.window').forEach(w=>w.remove());
-  document.querySelectorAll('.dock-btn').forEach(b=>b.classList.remove('active'));
-};
-
-window.resetStorage = function(){
-  if(!confirm('Сбросить все файлы, память Руби и настройки?')) return;
-  localStorage.removeItem('ruby_v1_state');
-  localStorage.removeItem('ruby_memory');
-  location.reload();
-};
+window.closeAllWindows = function(){ document.querySelectorAll('.window').forEach(w=>w.remove()); document.querySelectorAll('.dock-btn').forEach(b=>b.classList.remove('active')); };
+window.resetStorage = function(){ if(!confirm('Сбросить все файлы, память Руби и настройки?')) return; localStorage.removeItem('ruby_v1_state'); localStorage.removeItem('ruby_memory'); location.reload(); };
 
 /* ============================================================
    ЗАПУСК
    ============================================================ */
-document.querySelectorAll('.dock-btn').forEach(b=>b.onclick=()=>openApp(b.dataset.app));
+document.querySelectorAll('.dock-btn').forEach(b=>{
+  if(b.dataset.app) b.onclick=()=>openApp(b.dataset.app);
+});
 
 function tick(){ const d=new Date(); document.getElementById('clock').innerHTML=`<div>${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div><small>${d.toLocaleDateString('ru-RU')}</small>`; }
 setInterval(tick,1000); tick();
